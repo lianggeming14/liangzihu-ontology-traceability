@@ -1,0 +1,183 @@
+{
+  "mode": "public_cad_snapshot_local_model",
+  "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+  "timestamp_utc": "2026-12-08T06:40:05.333036+00:00",
+  "prompt_version": "cad-pilot-4",
+  "model": "Qwen3-4B-Q4_K_M",
+  "cases": {
+    "pond": {
+      "question": "请查 CAD-ABCD-TG01 的面积、周长和水深，注明数据口径和来源。",
+      "status": "answered",
+      "answer": "CAD-ABCD-TG01 的面积为 9639.69 平方米，周长为 420.65 米，水深数据未找到。数据口径基于 CAD 候选坐标的算法计算，未经现场核实。来源：data/cad-reference/registration-dataset.json 表中的第 70 行。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "CAD-ABCD-TG01"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-ABCD-TG01",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-TG01",
+              "label": "ABCDEFD区塘口01",
+              "kind": "pond",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 70,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ],
+              "measurements": {
+                "area_m2": 9639.690994825563,
+                "perimeter_m": 420.64882748819565,
+                "units": {
+                  "area": "m2",
+                  "length": "m",
+                  "perimeter": "m"
+                },
+                "method": "pyproj.Geod WGS84 ellipsoidal geodesic",
+                "assumptions": "Source-declared candidate longitude/latitude; original CAD CRS UNKNOWN; not field verified.",
+                "basis": "由 CAD 候选坐标计算的算法派生值，未经现场核实"
+              },
+              "depth_m": null
+            }
+          },
+          "lookup_seconds": 2.4e-05
+        }
+      ],
+      "model_round_seconds": [
+        9.234,
+        30.169
+      ],
+      "expected_evidence_returned": true
+    },
+    "camera": {
+      "question": "摄像头候选 20 与哪个区域或田块有空间关系？它现在在线吗？请引用来源。",
+      "status": "answered",
+      "answer": "摄像头候选 20 与区域 \"ABCDEFD区农田01\" 有空间关系，具体是候选空间落入。当前公开 CAD 快照中未记录摄像头的实时在线状态。来源：定位验证成果/监控摄像头39处.json，表 $items，第 20 行。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_relations",
+          "arguments": {
+            "object_id": "摄像头候选 20"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+              "iri": "urn:lzo:cad-gis:v1:instance:camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+              "label": "摄像头候选 20",
+              "kind": "camera",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_cad_symbol",
+              "source_refs": [
+                {
+                  "path": "定位验证成果/监控摄像头39处.json",
+                  "table": "$items",
+                  "row_number": 20,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                },
+                {
+                  "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                  "table": "csv",
+                  "row_number": 20,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                }
+              ],
+              "device_iri": null,
+              "online_status": "unknown",
+              "online_status_basis": "公开 CAD 快照无实时设备状态记录"
+            },
+            "relations": [
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+                "predicate": "urn:lzo:cad-gis:v1:property:spatiallyWithinCandidate",
+                "object": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+                "status": "derived_candidate_spatial_evidence",
+                "subject_id": "camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+                "subject_label": "摄像头候选 20",
+                "object_id": "CAD-ABCD-T01",
+                "object_label": "ABCDEFD区农田01",
+                "algorithm": "shapely.covers",
+                "business_ownership": false,
+                "registration_status": "candidate_approximate",
+                "meaning": "候选空间落入",
+                "source_refs": [
+                  {
+                    "path": "定位验证成果/监控摄像头39处.json",
+                    "table": "$items",
+                    "row_number": 20,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                  },
+                  {
+                    "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                    "table": "csv",
+                    "row_number": 20,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/completion-reference.json",
+                    "table": "/features",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "6f295bef688b9c6f48571b0078c88eb1946b0710af5b6e758da4ddd8aebc8722"
+                  }
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "lookup_seconds": 0.000112
+        }
+      ],
+      "model_round_seconds": [
+        3.974,
+        35.696
+      ],
+      "expected_evidence_returned": true
+    },
+    "missing": {
+      "question": "请查询对象 CAD-TEST-NOT-FOUND，给出它的面积和来源。",
+      "status": "answered",
+      "answer": "当前快照中未找到对象 CAD-TEST-NOT-FOUND。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "CAD-TEST-NOT-FOUND"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "not_found",
+            "query": "CAD-TEST-NOT-FOUND"
+          },
+          "lookup_seconds": 7.8e-05
+        }
+      ],
+      "model_round_seconds": [
+        4.206,
+        3.266
+      ],
+      "expected_evidence_returned": true
+    }
+  }
+}
