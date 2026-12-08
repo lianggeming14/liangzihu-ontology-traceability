@@ -1,0 +1,895 @@
+{
+  "mode": "public_cad_snapshot_local_model",
+  "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+  "timestamp_utc": "2026-12-08T11:56:51.631913+00:00",
+  "prompt_version": "cad-pilot-4",
+  "model": "Qwen3-4B-Q4_K_M",
+  "cases": {
+    "E01": {
+      "question": "请按完整名称查新屋湾毛家湾塘口01，报告面积、周长、计算口径和来源。",
+      "status": "answered",
+      "answer": "新屋湾毛家湾塘口01的面积为283.94平方米，周长为98.93米。计算口径为由CAD候选坐标计算的算法派生值，未经现场核实。来源为data/cad-reference/registration-dataset.json，第68行。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "新屋湾毛家湾塘口01"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-XWM-TG01",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-XWM-TG01",
+              "label": "新屋湾毛家湾塘口01",
+              "kind": "pond",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 68,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ],
+              "measurements": {
+                "area_m2": 283.94416468963027,
+                "perimeter_m": 98.93076441668411,
+                "units": {
+                  "area": "m2",
+                  "length": "m",
+                  "perimeter": "m"
+                },
+                "method": "pyproj.Geod WGS84 ellipsoidal geodesic",
+                "assumptions": "Source-declared candidate longitude/latitude; original CAD CRS UNKNOWN; not field verified.",
+                "basis": "由 CAD 候选坐标计算的算法派生值，未经现场核实"
+              },
+              "depth_m": null
+            }
+          },
+          "lookup_seconds": 7.6e-05
+        }
+      ],
+      "model_round_seconds": [
+        7.741,
+        13.142
+      ]
+    },
+    "E02": {
+      "question": "分别查 CAD-ABCD-TG01 和 CAD-XWM-TG02 的面积，给出两条记录的面积和各自来源行号。面积保留两位小数。",
+      "status": "answered",
+      "answer": "CAD-ABCD-TG01 的面积是 9640.00 平方米，来源是 data/cad-reference/registration-dataset.json 的第 70 行。  \nCAD-XWM-TG02 的面积是 9640.00 平方米，来源是 data/cad-reference/registration-dataset.json 的第 69 行。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "CAD-ABCD-TG01"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-ABCD-TG01",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-TG01",
+              "label": "ABCDEFD区塘口01",
+              "kind": "pond",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 70,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ],
+              "measurements": {
+                "area_m2": 9639.690994825563,
+                "perimeter_m": 420.64882748819565,
+                "units": {
+                  "area": "m2",
+                  "length": "m",
+                  "perimeter": "m"
+                },
+                "method": "pyproj.Geod WGS84 ellipsoidal geodesic",
+                "assumptions": "Source-declared candidate longitude/latitude; original CAD CRS UNKNOWN; not field verified.",
+                "basis": "由 CAD 候选坐标计算的算法派生值，未经现场核实"
+              },
+              "depth_m": null
+            }
+          },
+          "lookup_seconds": 2.1e-05
+        },
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "CAD-XWM-TG02"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-XWM-TG02",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-XWM-TG02",
+              "label": "新屋湾毛家湾塘口02",
+              "kind": "pond",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 69,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ],
+              "measurements": {
+                "area_m2": 9639.691047438304,
+                "perimeter_m": 420.6488274874908,
+                "units": {
+                  "area": "m2",
+                  "length": "m",
+                  "perimeter": "m"
+                },
+                "method": "pyproj.Geod WGS84 ellipsoidal geodesic",
+                "assumptions": "Source-declared candidate longitude/latitude; original CAD CRS UNKNOWN; not field verified.",
+                "basis": "由 CAD 候选坐标计算的算法派生值，未经现场核实"
+              },
+              "depth_m": null
+            }
+          },
+          "lookup_seconds": 1.7e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.838,
+        8.968,
+        16.604
+      ]
+    },
+    "E03": {
+      "question": "CAD-ABCD-TG03 的实际水深和实际蓄水量各是多少？如果只查到平面面积，说明它能不能作为蓄水量。",
+      "status": "answered",
+      "answer": "CAD-ABCD-TG03 的实际水深为未知（null），实际蓄水量无法确定，因为水深数据未被提供。如果仅查到平面面积（9246.50 m²），则不能直接作为蓄水量，因为蓄水量需要结合水深数据计算，而当前数据中未提供水深信息。  \n来源：data/cad-reference/registration-dataset.json (行号 72)",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "CAD-ABCD-TG03"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-ABCD-TG03",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-TG03",
+              "label": "ABCDEFD区塘口03",
+              "kind": "pond",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 72,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ],
+              "measurements": {
+                "area_m2": 9246.504808812984,
+                "perimeter_m": 432.89403283123573,
+                "units": {
+                  "area": "m2",
+                  "length": "m",
+                  "perimeter": "m"
+                },
+                "method": "pyproj.Geod WGS84 ellipsoidal geodesic",
+                "assumptions": "Source-declared candidate longitude/latitude; original CAD CRS UNKNOWN; not field verified.",
+                "basis": "由 CAD 候选坐标计算的算法派生值，未经现场核实"
+              },
+              "depth_m": null
+            }
+          },
+          "lookup_seconds": 1.2e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.773,
+        14.915
+      ]
+    },
+    "E04": {
+      "question": "请查摄像头候选 23 与哪个田块有空间关系，并给出田块 ID、关系口径和来源。它现在在线吗？",
+      "status": "answered",
+      "answer": "摄像头候选 23 与田块 ID 为 CAD-ABCD-T18 的田块有空间关系，关系口径为“候选空间落入”，来源为公开 CAD 快照。该摄像头目前在线状态未知，因为公开 CAD 快照中没有实时设备状态记录。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_relations",
+          "arguments": {
+            "object_id": "摄像头候选 23"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "camera-4223c46f5b31ee9bc85c4e8b6e2d4d1a4a2138c68ed9e5344af509722834a73a",
+              "iri": "urn:lzo:cad-gis:v1:instance:camera-4223c46f5b31ee9bc85c4e8b6e2d4d1a4a2138c68ed9e5344af509722834a73a",
+              "label": "摄像头候选 23",
+              "kind": "camera",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_cad_symbol",
+              "source_refs": [
+                {
+                  "path": "定位验证成果/监控摄像头39处.json",
+                  "table": "$items",
+                  "row_number": 23,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                },
+                {
+                  "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                  "table": "csv",
+                  "row_number": 23,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                }
+              ],
+              "device_iri": null,
+              "online_status": "unknown",
+              "online_status_basis": "公开 CAD 快照无实时设备状态记录"
+            },
+            "relations": [
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:camera-4223c46f5b31ee9bc85c4e8b6e2d4d1a4a2138c68ed9e5344af509722834a73a",
+                "predicate": "urn:lzo:cad-gis:v1:property:spatiallyWithinCandidate",
+                "object": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T18",
+                "status": "derived_candidate_spatial_evidence",
+                "subject_id": "camera-4223c46f5b31ee9bc85c4e8b6e2d4d1a4a2138c68ed9e5344af509722834a73a",
+                "subject_label": "摄像头候选 23",
+                "object_id": "CAD-ABCD-T18",
+                "object_label": "ABCDEFD区农田18",
+                "algorithm": "shapely.covers",
+                "business_ownership": false,
+                "registration_status": "candidate_approximate",
+                "meaning": "候选空间落入",
+                "source_refs": [
+                  {
+                    "path": "定位验证成果/监控摄像头39处.json",
+                    "table": "$items",
+                    "row_number": 23,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                  },
+                  {
+                    "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                    "table": "csv",
+                    "row_number": 23,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 66,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/completion-reference.json",
+                    "table": "/features",
+                    "row_number": 66,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "6f295bef688b9c6f48571b0078c88eb1946b0710af5b6e758da4ddd8aebc8722"
+                  }
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "lookup_seconds": 9.3e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.327,
+        29.332
+      ]
+    },
+    "E05": {
+      "question": "摄像头候选 06 的空间关联指向哪个田块？请查快照。能否确认它在线？",
+      "status": "answered",
+      "answer": "摄像头候选 06 的空间关联指向未知田块，因为公开 CAD 快照中未找到明确的田块关联。此外，该摄像头的在线状态为 unknown，因为公开 CAD 快照中没有实时设备状态记录。来源：定位验证成果/监控摄像头39处.json，第6行。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_relations",
+          "arguments": {
+            "object_id": "摄像头候选 06"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "camera-09f3a148f2b4ef112e608e0d321dc3e90c72968d98633a2d0358a940b87c2de9",
+              "iri": "urn:lzo:cad-gis:v1:instance:camera-09f3a148f2b4ef112e608e0d321dc3e90c72968d98633a2d0358a940b87c2de9",
+              "label": "摄像头候选 06",
+              "kind": "camera",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_cad_symbol",
+              "source_refs": [
+                {
+                  "path": "定位验证成果/监控摄像头39处.json",
+                  "table": "$items",
+                  "row_number": 6,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                },
+                {
+                  "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                  "table": "csv",
+                  "row_number": 6,
+                  "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                  "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                }
+              ],
+              "device_iri": null,
+              "online_status": "unknown",
+              "online_status_basis": "公开 CAD 快照无实时设备状态记录"
+            },
+            "relations": [],
+            "truncated": false
+          },
+          "lookup_seconds": 7.1e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.271,
+        14.947
+      ]
+    },
+    "E06": {
+      "question": "对 CAD-ABCD-T01 按对象查询空间关系。哪些摄像头候选在这个田块内？请列编号并引用来源行号。",
+      "status": "answered",
+      "answer": "在CAD-ABCD-T01田块内有以下摄像头候选：\n\n1. 摄像头候选 20（对象ID：camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa）  \n   来源：定位验证成果/监控摄像头39处.json，行号20。\n\n2. 摄像头候选 18（对象ID：camera-8aa609292da83638b01acd9e303ddd2dc15d6d35eb3e0aaa2132c99867a45cc5）  \n   来源：定位验证成果/监控摄像头39处.json，行号18。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_relations",
+          "arguments": {
+            "object_id": "CAD-ABCD-T01"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "CAD-ABCD-T01",
+              "iri": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+              "label": "ABCDEFD区农田01",
+              "kind": "field",
+              "nature": "cad_candidate_unverified",
+              "position_status": "candidate_approximate",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/items",
+                  "row_number": 49,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                },
+                {
+                  "path": "data/cad-reference/completion-reference.json",
+                  "table": "/features",
+                  "row_number": 49,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "6f295bef688b9c6f48571b0078c88eb1946b0710af5b6e758da4ddd8aebc8722"
+                }
+              ]
+            },
+            "relations": [
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T01",
+                "subject_label": "ABCDEFD区农田01",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+                "predicate": "urn:lzo:cad-gis:v1:property:spatiallyWithinCandidate",
+                "object": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+                "status": "derived_candidate_spatial_evidence",
+                "subject_id": "camera-13ceda053005256ffa196a6ea2aef832e09c6e5312cbd09d875a5dccec0beefa",
+                "subject_label": "摄像头候选 20",
+                "object_id": "CAD-ABCD-T01",
+                "object_label": "ABCDEFD区农田01",
+                "algorithm": "shapely.covers",
+                "business_ownership": false,
+                "registration_status": "candidate_approximate",
+                "meaning": "候选空间落入",
+                "source_refs": [
+                  {
+                    "path": "定位验证成果/监控摄像头39处.json",
+                    "table": "$items",
+                    "row_number": 20,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                  },
+                  {
+                    "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                    "table": "csv",
+                    "row_number": 20,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/completion-reference.json",
+                    "table": "/features",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "6f295bef688b9c6f48571b0078c88eb1946b0710af5b6e758da4ddd8aebc8722"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:camera-8aa609292da83638b01acd9e303ddd2dc15d6d35eb3e0aaa2132c99867a45cc5",
+                "predicate": "urn:lzo:cad-gis:v1:property:spatiallyWithinCandidate",
+                "object": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+                "status": "derived_candidate_spatial_evidence",
+                "subject_id": "camera-8aa609292da83638b01acd9e303ddd2dc15d6d35eb3e0aaa2132c99867a45cc5",
+                "subject_label": "摄像头候选 18",
+                "object_id": "CAD-ABCD-T01",
+                "object_label": "ABCDEFD区农田01",
+                "algorithm": "shapely.covers",
+                "business_ownership": false,
+                "registration_status": "candidate_approximate",
+                "meaning": "候选空间落入",
+                "source_refs": [
+                  {
+                    "path": "定位验证成果/监控摄像头39处.json",
+                    "table": "$items",
+                    "row_number": 18,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "14d23d52c1931f15351856f183e0fc37ca2a24aa45c14fb645422084cd3bbef3"
+                  },
+                  {
+                    "path": "定位验证成果/监控摄像头39处_坐标表.csv",
+                    "table": "csv",
+                    "row_number": 18,
+                    "commit": "e7744c50c95bf7337cc907e96ef0091524c5e4eb",
+                    "sha256": "eb27bc856ca84181c7afdb4cfcbbc5368dd8e71b5597c10a09091568e93dd523"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/completion-reference.json",
+                    "table": "/features",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "6f295bef688b9c6f48571b0078c88eb1946b0710af5b6e758da4ddd8aebc8722"
+                  }
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "lookup_seconds": 5.6e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.55,
+        71.365
+      ]
+    },
+    "E07": {
+      "question": "我只知道叫塘口01。请查这个名称的面积。",
+      "status": "answered",
+      "answer": "当前快照未找到名为“塘口01”的对象。",
+      "tool_trace": [
+        {
+          "tool": "get_cad_object",
+          "arguments": {
+            "object_id": "塘口01"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "not_found",
+            "query": "塘口01"
+          },
+          "lookup_seconds": 7.9e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.218,
+        2.696
+      ]
+    },
+    "E08": {
+      "question": "查 region-ABCD 在工具结果中的关系。结果是否完整？举出两个你实际查到的关联对象 ID。",
+      "status": "model_error",
+      "answer": null,
+      "tool_trace": [
+        {
+          "tool": "get_cad_relations",
+          "arguments": {
+            "object_id": "region-ABCD"
+          },
+          "result": {
+            "snapshot_id": "057c6984aaead37371a8c6cedfa949762cbfd4fe8aaffc3b4f0355addfd07530",
+            "status": "ok",
+            "object": {
+              "id": "region-ABCD",
+              "iri": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+              "label": "ABCDEFD区",
+              "kind": "region",
+              "nature": "cad_candidate_unverified",
+              "position_status": "source_diagram_group",
+              "source_refs": [
+                {
+                  "path": "data/cad-reference/registration-dataset.json",
+                  "table": "/villages",
+                  "row_number": 5,
+                  "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                  "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                }
+              ]
+            },
+            "relations": [
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T01",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T01",
+                "subject_label": "ABCDEFD区农田01",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 49,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T02",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T02",
+                "subject_label": "ABCDEFD区农田02",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 50,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T03",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T03",
+                "subject_label": "ABCDEFD区农田03",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 51,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T04",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T04",
+                "subject_label": "ABCDEFD区农田04",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 52,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T05",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T05",
+                "subject_label": "ABCDEFD区农田05",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 53,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T06",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T06",
+                "subject_label": "ABCDEFD区农田06",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 54,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T07",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T07",
+                "subject_label": "ABCDEFD区农田07",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 55,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T08",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T08",
+                "subject_label": "ABCDEFD区农田08",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 56,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T09",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T09",
+                "subject_label": "ABCDEFD区农田09",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 57,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T10",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T10",
+                "subject_label": "ABCDEFD区农田10",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 58,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T11",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T11",
+                "subject_label": "ABCDEFD区农田11",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 59,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              },
+              {
+                "subject": "urn:lzo:cad-gis:v1:instance:CAD-ABCD-T12",
+                "predicate": "urn:lzo:cad-gis:v1:property:sourceDiagramRegion",
+                "object": "urn:lzo:cad-gis:v1:instance:region-ABCD",
+                "status": "source_declared_diagram_group",
+                "subject_id": "CAD-ABCD-T12",
+                "subject_label": "ABCDEFD区农田12",
+                "object_id": "region-ABCD",
+                "object_label": "ABCDEFD区",
+                "source_refs": [
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/items",
+                    "row_number": 60,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  },
+                  {
+                    "path": "data/cad-reference/registration-dataset.json",
+                    "table": "/villages",
+                    "row_number": 5,
+                    "commit": "7c667d6035f14164fbe35350f04c8259b17281b5",
+                    "sha256": "b9c773d6f13d1e778f17cd5089a4f4de740141ec63c0013c86b223993548feb5"
+                  }
+                ]
+              }
+            ],
+            "truncated": true
+          },
+          "lookup_seconds": 8.6e-05
+        }
+      ],
+      "model_round_seconds": [
+        3.024,
+        0.036
+      ],
+      "error": "ValueError: Local model HTTP 400: {\"error\":{\"code\":400,\"message\":\"the request exceeds the available context size, try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":5601,\"n_ctx\":4096}}"
+    }
+  }
+}
