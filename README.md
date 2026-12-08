@@ -196,6 +196,7 @@ implementation/                 历史 v0.4 工程
 | --- | --- |
 | 启动并使用本地服务器 | [快速上手](ontology-platform/docs/local-server/快速上手.md)、[完整使用指南](ontology-platform/docs/local-server/使用指南.md) |
 | 了解项目进度和剩余任务 | [进度总结](ontology-platform/docs/status/2026-11-18-project-progress.md) |
+| 交接并进入智能体联调 | [项目交接与智能体接入](ontology-platform/docs/status/2026-12-08-agent-handoff.md) |
 | 复核新地图和关系球 | [交付报告与截图](ontology-platform/docs/local-server/gis-sphere-acceptance.md)、[实库核验](ontology-platform/docs/local-server/gis-sphere-native.json)、[Chrome 验收](ontology-platform/docs/local-server/gis-sphere-browser.json) |
 | 复核完整 CSV 与本体关系 | [批次说明](ontology-platform/docs/csv-batch/README.md)、[字段字典](ontology-platform/docs/csv-batch/field-dictionary.json)、[RDF 回读](ontology-platform/docs/csv-batch/rdf-readback.json) |
 | 使用 GIS 和公开 RDF 数据 | [CAD 数据包](ontology-platform/datasets/cad-gis/README.md)、[关系网](ontology-platform/datasets/ontology-network/README.md)、[图纸资料](ontology-platform/docs/gis/drawings.md) |
