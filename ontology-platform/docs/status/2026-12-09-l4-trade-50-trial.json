@@ -1,0 +1,208 @@
+{
+  "contract": "l4-trial-summary/1",
+  "status": "passed_with_known_gap",
+  "data_nature": "synthetic normalized CSV trial; isolated services only",
+  "release_id": "0a97de06-6e74-48a7-96b1-bd7946c22d35",
+  "batch_id": "61c1d0bbe8383d95c0599759151d4689453c4d6265cc1b472eff334862e3ac30",
+  "inputs": {
+    "zip_sha256": "d8d05effabb36c3a647c8b8b300d2afcea5f335e5578e5571ed780c8feabe2b0",
+    "mapping_sha256": "54214dd2b1def14053bdeaf02fa7f6e3d69ac22319e08075308fdce2e11f9a18"
+  },
+  "model": {
+    "source_tables": 13,
+    "instances": 593,
+    "relations": 833,
+    "resolved_relations": 833,
+    "data_nature_counts": {
+      "synthetic": 593
+    },
+    "invalid_typed_cells": 0
+  },
+  "counts": {
+    "classes": 33,
+    "instances": 593,
+    "relations": 833,
+    "source_classes": 13,
+    "resolved_relations": 833
+  },
+  "ports": {
+    "http": 28992,
+    "postgres": 26469,
+    "fuseki": 23069
+  },
+  "dependencies": {
+    "psycopg": "3.2.12",
+    "httpx": "0.28.1",
+    "rdflib": "7.6.0",
+    "pyshacl": "0.30.1"
+  },
+  "idempotency": {
+    "same_job": true,
+    "same_release": true,
+    "jobs": 1,
+    "published_releases": 1,
+    "repeat_http_status": 202
+  },
+  "timing_seconds": {
+    "import_processing_seconds": 4.145378999994136,
+    "publication_seconds": 1.6701247000019066,
+    "atomic_activation_seconds": 0.025126199994701892,
+    "upload_to_complete_seconds": 7.005790300027002
+  },
+  "verification": {
+    "sql_status": "passed",
+    "sql_all_rows_verified": true,
+    "rdf_status": "passed",
+    "rdf_triples": 49011,
+    "shacl_status": "passed",
+    "shacl_instances": 593,
+    "shacl_violations": 0,
+    "files": "passed"
+  },
+  "readback_checks": {
+    "database_identity": true,
+    "persisted_release": true,
+    "persisted_source_sha256": true,
+    "persisted_single_job_and_release": true,
+    "source_unchanged": true,
+    "restarted_http_ready": true,
+    "http_forward_reverse_relations": true,
+    "public_workbook_provenance": true,
+    "exhaustive_json_export": true
+  },
+  "chain": {
+    "release_id": "0a97de06-6e74-48a7-96b1-bd7946c22d35",
+    "verified_objects": 5,
+    "edges": [
+      {
+        "source_table": "sales",
+        "source_pk": "l4t50_sales_s001",
+        "field": "pond_id",
+        "target_table": "ponds",
+        "target_pk": "l4t50_ponds_p01",
+        "forward_and_reverse_verified": true
+      },
+      {
+        "source_table": "sales",
+        "source_pk": "l4t50_sales_s001",
+        "field": "cohort_id",
+        "target_table": "cohorts",
+        "target_pk": "l4t50_cohorts_c001",
+        "forward_and_reverse_verified": true
+      },
+      {
+        "source_table": "settlements",
+        "source_pk": "l4t50_settlements_st001",
+        "field": "sale_id",
+        "target_table": "sales",
+        "target_pk": "l4t50_sales_s001",
+        "forward_and_reverse_verified": true
+      },
+      {
+        "source_table": "settlement_deductions",
+        "source_pk": "l4t50_settlement_deductions_sd0011",
+        "field": "settlement_id",
+        "target_table": "settlements",
+        "target_pk": "l4t50_settlements_st001",
+        "forward_and_reverse_verified": true
+      }
+    ]
+  },
+  "public_workbook_fields_match_input_csv": [
+    {
+      "table": "sales",
+      "source_pk": "l4t50_sales_s001",
+      "workbook_sha256": "00630cefb9269d6adb5d5cd8efd0efce33d6aca50a18e7d1f9a2e21d1bf891f1",
+      "workbook_sheet": "sales",
+      "workbook_row": "2",
+      "package_sha256_response": null,
+      "query_seconds": 0.5496329999878071
+    },
+    {
+      "table": "ponds",
+      "source_pk": "l4t50_ponds_p01",
+      "workbook_sha256": "00630cefb9269d6adb5d5cd8efd0efce33d6aca50a18e7d1f9a2e21d1bf891f1",
+      "workbook_sheet": "ponds",
+      "workbook_row": "2",
+      "package_sha256_response": null,
+      "query_seconds": 0.5337444000178948
+    },
+    {
+      "table": "cohorts",
+      "source_pk": "l4t50_cohorts_c001",
+      "workbook_sha256": "00630cefb9269d6adb5d5cd8efd0efce33d6aca50a18e7d1f9a2e21d1bf891f1",
+      "workbook_sheet": "cohorts",
+      "workbook_row": "2",
+      "package_sha256_response": null,
+      "query_seconds": 0.5083577999612316
+    },
+    {
+      "table": "settlements",
+      "source_pk": "l4t50_settlements_st001",
+      "workbook_sha256": "00630cefb9269d6adb5d5cd8efd0efce33d6aca50a18e7d1f9a2e21d1bf891f1",
+      "workbook_sheet": "settlements",
+      "workbook_row": "2",
+      "package_sha256_response": null,
+      "query_seconds": 0.5243822000338696
+    },
+    {
+      "table": "settlement_deductions",
+      "source_pk": "l4t50_settlement_deductions_sd0011",
+      "workbook_sha256": "00630cefb9269d6adb5d5cd8efd0efce33d6aca50a18e7d1f9a2e21d1bf891f1",
+      "workbook_sheet": "settlement_deductions",
+      "workbook_row": "2",
+      "package_sha256_response": null,
+      "query_seconds": 0.6138067999854684
+    }
+  ],
+  "sales_json_export": {
+    "pages": 3,
+    "bytes": 731500,
+    "triples": 2005,
+    "subjects": 50,
+    "termset_sha256": "3a0ea3481f9aedd8eac207c6c42a50fe90b616c654b50d1684c32e78e7aa1713",
+    "http_seconds": 0.7207808999810368,
+    "elapsed_seconds": 0.7432833000202663,
+    "release_id": "0a97de06-6e74-48a7-96b1-bd7946c22d35",
+    "format": "json"
+  },
+  "known_gaps": [
+    {
+      "field": "resource.provenance.package_sha256",
+      "actual": null,
+      "cause": "worker release uses source_sha256; public query reads package_sha256 only",
+      "persisted_source_sha256_matches_zip": true,
+      "application_changed": false
+    }
+  ],
+  "cleanup": {
+    "http_stopped": true,
+    "native": {
+      "postgres": "stopped",
+      "fuseki": "stopped"
+    },
+    "ports_released": true
+  },
+  "history": [
+    {
+      "run": "run-20261209T132753Z-128af12d",
+      "outcome": "import_and_idempotency_passed; runner KeyError on source-table lookup; all services stopped"
+    },
+    {
+      "run": "run-20261209T132928Z-c129e201",
+      "original_result_status": "failed",
+      "outcome": "import_and_idempotency_passed; package_sha256 null detected; all services stopped"
+    },
+    {
+      "run": "run-20261209T132928Z-c129e201",
+      "supplement": "readback-result.json",
+      "outcome": "same owned services restarted without worker; persistence, relationships, workbook fields and export passed; known hash response gap retained; all services stopped"
+    }
+  ],
+  "evidence": {
+    "result.json": "f90e106200f22c78d1fb7f8a2486cdc9c4db797f076dcdfe750028cbaed096d5",
+    "readback-result.json": "b5a1e30b3021784f2611a7a8adb597ec4db7e7d7eb6d029acd2e6506e901f056",
+    "chain-http-responses.json": "5d9d6c2e468490acdda47b23be8cedbf26cf9fc7b88e64f251f00bbc04d4227c",
+    "source-files.json": "fec0ee87b2052a2a18d197662b548e0b39d36d0e665e0245ee4b13ea92dec512"
+  }
+}
