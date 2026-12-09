@@ -138,6 +138,15 @@ class QueryService:
     def _result(self, value):
         return {"release_id": self.release_id, "mode": "fuseki", **value}
 
+    def _resource_package(self, identifier):
+        l4 = self.release.get("l4") or {}
+        graph = l4.get("overlay_graph_iri")
+        if graph in self.graphs and "graph:" in graph:
+            namespace = graph.split("graph:", 1)[0]
+            if identifier.startswith(namespace) and l4.get("source_sha256"):
+                return l4["source_sha256"]
+        return self.release.get("package_sha256") or self.release.get("source_sha256")
+
     def children(self, parent):
         checked_iri(parent)
         if parent not in self.concepts and parent != self.manifest.get("root_iri"):
@@ -178,7 +187,7 @@ class QueryService:
             "next_cursor": encode_cursor(self.release_id, "resource-out:"+identifier, outgoing_offset+limit) if len(outgoing) > limit else None,
             "next_incoming_cursor": encode_cursor(self.release_id, "resource-in:"+identifier, incoming_offset+limit) if len(incoming) > limit else None,
             "truncated": len(outgoing) > limit or len(incoming) > limit,
-            "provenance": {"release_id": self.release_id, "package_sha256": self.release.get("package_sha256"),
+            "provenance": {"release_id": self.release_id, "package_sha256": self._resource_package(identifier),
                 "data_nature": next((row["object"]["value"] for row in outgoing if row["predicate"]["value"].endswith((":dataNature", "#dataNature", "/dataNature")) and row["object"].get("type") == "literal"), None),
                 "release_data_nature": self.release.get("data_nature", "imported_unverified")}})
 

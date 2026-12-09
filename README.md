@@ -6,6 +6,8 @@
 
 [快速上手](ontology-platform/docs/local-server/快速上手.md) · [使用指南](ontology-platform/docs/local-server/使用指南.md) · [部署与换机](ontology-platform/docs/local-server/部署与换机.md) · [当前进度](ontology-platform/docs/status/2026-11-18-project-progress.md) · [开发指南](ontology-platform/README.md)
 
+**2026-12-10 更新**　本地发布已合并 50 笔 L4 模拟交易，现为 199 个本体类型、181,839 个实例和 7 个公开 RDF 图。下文 11 月 16 日数据表保留当时的验收口径。[最新阶段总结、展示与后续工作](ontology-platform/docs/status/2026-12-10-project-summary.md)
+
 ## 目录
 
 - [项目可以做什么](#项目可以做什么)

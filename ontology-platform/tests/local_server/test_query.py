@@ -63,6 +63,23 @@ def test_resource_filters_private_predicates_and_source_links(release):
     assert result["provenance"]["release_data_nature"] == "imported_unverified"
 
 
+def test_resource_provenance_uses_the_package_for_the_object_namespace(release):
+    package = 'a' * 64
+    overlay = 'b' * 64
+    metadata = {**release, 'package_sha256':package, 'rdf_graphs':['urn:test:graph','urn:new:graph:overlay'],
+                'l4':{'source_sha256':overlay,'overlay_graph_iri':'urn:new:graph:overlay'}}
+    query = service(metadata)
+    query.query = lambda _: [{'exists':{'value':'1'}}] if 'AS ?exists' in _ else []
+    assert query.resource('urn:test:instance:old')['provenance']['package_sha256'] == package
+    assert query.resource('urn:new:instance:sale')['provenance']['package_sha256'] == overlay
+
+
+def test_resource_provenance_accepts_the_worker_source_digest(release):
+    query = service({**release, 'source_sha256':'c' * 64})
+    query.query = lambda _: [{'exists':{'value':'1'}}] if 'AS ?exists' in _ else []
+    assert query.resource('urn:test:instance:one')['provenance']['package_sha256'] == 'c' * 64
+
+
 def test_instances_page_does_not_accept_class_outside_manifest(release):
     query = service(release)
     with pytest.raises(QueryError):

@@ -1,0 +1,81 @@
+{
+  "release_id": "df7c844e-00b9-50bb-b0f1-5427ae7d6f3e",
+  "expected_parent": "16c6ce16-e28c-5e9c-a766-874fca309c5f",
+  "graph_count": 7,
+  "counts": {
+    "classes": 199,
+    "triples": 24173401,
+    "csv_rows": 153862,
+    "instances": 181839,
+    "relations": 891068,
+    "csv_fields": 1397,
+    "csv_tables": 66,
+    "map_layers": 8,
+    "cad_objects": 258,
+    "map_objects": 282,
+    "cad_relations": 232,
+    "csv_instances": 153862,
+    "map_unlocated": 36,
+    "source_classes": 170,
+    "demo_assignments": 10495,
+    "drawing_instances": 6297,
+    "drawing_relations": 10279,
+    "legacy_map_layers": 6,
+    "demo_profile_links": 20,
+    "legacy_map_objects": 284,
+    "resolved_relations": 890958,
+    "demo_activity_links": 10475,
+    "drawing_map_bridges": 163,
+    "drawing_measurements": 3202,
+    "map_display_features": 81,
+    "network_unique_record_count": 901563,
+    "network_demo_assignment_record_count": 10495
+  },
+  "verification_http": {
+    "status": "passed",
+    "ready": true,
+    "old_release_readable": true,
+    "map_payload_equal": true,
+    "sales_instances": 50,
+    "local_pond_iri_reused": true,
+    "sales_package_provenance_verified": true
+  },
+  "contract": "lzo-l4-formal-publication/1",
+  "status": "activated_and_http_verified",
+  "l4": {
+    "nature": "synthetic",
+    "new_instances": 584,
+    "reused_local_instances": 9,
+    "mapped_relationships": 230,
+    "overlay_triples": 48801,
+    "sql_status": "passed",
+    "source_rdf_status": "passed",
+    "source_shacl_status": "passed",
+    "overlay_rdf_status": "passed",
+    "overlay_shacl": {
+      "scope": "L4 overlay using verified local master types",
+      "status": "passed",
+      "violations": 0
+    },
+    "source_sha256": "d8d05effabb36c3a647c8b8b300d2afcea5f335e5578e5571ed780c8feabe2b0"
+  },
+  "working_backup": {
+    "manifest_sha256": "ade9ee57a6aed2a0442a1521c8a3107372f9b54e72f2c065ca55c915732c97df",
+    "database_count": 4,
+    "asset_count": 4440,
+    "cad_asset_count": 23,
+    "quad_count": 28543949,
+    "creation_dataset_sha256": "348a11e4dcf08a25da95725815fbe00f11c248b624ed3758a217c37549f353aa",
+    "coverage": [
+      "all archive SHA256 and sizes",
+      "all asset expanded SHA256 and sizes",
+      "RDF full gzip read and quad line count",
+      "all SQL archive TOCs"
+    ],
+    "status": "archive_integrity_verified",
+    "fresh_restore_executed": false,
+    "independent_second_rdf_termset_pass": "stopped_after_archive_checks_passed"
+  },
+  "old_release_retained": true,
+  "map_unchanged": true
+}
