@@ -206,7 +206,9 @@ function inspectView(sale,c,i){
   });
   const ids=Array.from(byId('trace').querySelectorAll('b'),b=>b.textContent);
   const path=ids.length===4 && [sale,a.harvest,c,a.stay].every((id,j)=>ids[j]===id);
-  return {linked,recorded,geometry,path,full:path && recorded && geometry};
+  const dates=record.children[2]?.textContent==='Occupancy  '+a.start+' to '+a.end &&
+    record.children[3]?.textContent==='Harvest  '+a.at.replace('T',' ');
+  return {linked,recorded,geometry,path,dates,full:path && recorded && geometry && dates};
 }
 function diagnose(){
   const r=inspectView(menu.value,active,+slider.value);
@@ -215,6 +217,7 @@ function diagnose(){
   byId('msg').textContent=r.full?
     'Consistent. '+active+' was in '+a.pond+' at harvest on '+a.at.replace('T',' ')+'.':
     !r.path?'Trace mismatch. Check the harvest and occupancy identifiers for this share.':
+    !r.dates?'The stay dates or catch time below the chart do not match this share.':
     !r.recorded && !r.geometry?'Chart and record mismatch. Check the pond and harvest date.':
     !r.recorded?'The curve matches. Check the observation time and source row.':
     'The citation matches. Check the plotted line and its markers.';

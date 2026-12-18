@@ -52,7 +52,7 @@
   "distinct_pond_days": 12,
   "distinct_pond_pair_days": 17,
   "distinct_shared_harvest_pairs": 4,
-  "figure_sha256": "d63ef57becf1bd7a09073fe677849e33b94c2f3a21af9e9e09997f0035804a60",
+  "figure_sha256": "e8d51bc608630b4fd16cdfa9d233acdbf456ab165c470a45245c60f58e394659",
   "pair_census": {
     "different_ponds": 164,
     "distinct_curves": 12,

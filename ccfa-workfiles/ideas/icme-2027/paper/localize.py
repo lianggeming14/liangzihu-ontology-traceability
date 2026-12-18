@@ -11,6 +11,8 @@ HERE = Path(__file__).resolve().parent
 PAGE = HERE / "demo.html"
 
 LABELS = [
+    ("在塘日期或起捕时刻与所选份额不符。请核对图下的日期。",
+     "The stay dates or catch time below the chart do not match this share."),
     ("核查所选份额的塘口", "Inspect the selected pond"),
     ("打开固定版本的本体浏览器，需本机 8792 服务。下列链接以原始分配为准。关系页加载失败不表示没有关系。",
      "These links use the original allocation and require a local ontology service on port 8792. A failed tab does not imply an empty relation set."),

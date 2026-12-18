@@ -207,7 +207,9 @@ function inspectView(sale,c,i){
   });
   const ids=Array.from(byId('trace').querySelectorAll('b'),b=>b.textContent);
   const path=ids.length===4 && [sale,a.harvest,c,a.stay].every((id,j)=>ids[j]===id);
-  return {linked,recorded,geometry,path,full:path && recorded && geometry};
+  const dates=record.children[2]?.textContent==='在塘登记　'+a.start+' 至 '+a.end &&
+    record.children[3]?.textContent==='本次起捕　'+a.at.replace('T',' ');
+  return {linked,recorded,geometry,path,dates,full:path && recorded && geometry && dates};
 }
 function diagnose(){
   const r=inspectView(menu.value,active,+slider.value);
@@ -216,6 +218,7 @@ function diagnose(){
   byId('msg').textContent=r.full?
     '当前出处、图线和时段相符。'+active+' 在 '+a.pond+' 养殖，本次起捕时间为 '+a.at.replace('T',' ')+'。':
     !r.path?'履历编号与所选份额不符。请核对起捕批次和在塘登记。':
+    !r.dates?'在塘日期或起捕时刻与所选份额不符。请核对图下的日期。':
     !r.recorded && !r.geometry?'曲线和观测记录均与预期不符。请核对塘口及起捕日期。':
     !r.recorded?'图线吻合，观测记录与预期不符。请核对时刻和出处。':
     '引用的观测行正确，图线或标记与预期不符。';

@@ -23,6 +23,10 @@
         "evidence": true,
         "relations": true
       },
+      "payload": {
+        "gzip_bytes": 754626,
+        "json_bytes": 13691172
+      },
       "previous": 19669,
       "restored": {
         "evidence": true,
@@ -54,6 +58,10 @@
       "isolated_reader": {
         "evidence": true,
         "relations": true
+      },
+      "payload": {
+        "gzip_bytes": 925757,
+        "json_bytes": 16829764
       },
       "previous": 24135,
       "restored": {
@@ -87,6 +95,10 @@
         "evidence": true,
         "relations": true
       },
+      "payload": {
+        "gzip_bytes": 925017,
+        "json_bytes": 16821464
+      },
       "previous": 24120,
       "restored": {
         "evidence": true,
@@ -117,6 +129,10 @@
       "isolated_reader": {
         "evidence": true,
         "relations": true
+      },
+      "payload": {
+        "gzip_bytes": 820731,
+        "json_bytes": 14931969
       },
       "previous": 21404,
       "restored": {
@@ -149,6 +165,10 @@
         "evidence": true,
         "relations": true
       },
+      "payload": {
+        "gzip_bytes": 820033,
+        "json_bytes": 14917534
+      },
       "previous": 21404,
       "restored": {
         "evidence": true,
@@ -179,6 +199,10 @@
       "isolated_reader": {
         "evidence": true,
         "relations": true
+      },
+      "payload": {
+        "gzip_bytes": 819686,
+        "json_bytes": 14917519
       },
       "previous": 21401,
       "restored": {

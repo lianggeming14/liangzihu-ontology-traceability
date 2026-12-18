@@ -29,7 +29,7 @@ def build(args):
             if sha256(content).hexdigest() != expected:
                 raise ValueError(f"Check {name} against the IEEE SPS v1.1 template before rebuilding")
             (work / name).write_bytes(content)
-        for name in ("main.tex", "water.pdf", "spatial.pdf", "overview.png", "audit.png"):
+        for name in ("main.tex", "water.pdf", "spatial.pdf", "overview.png", "interface.png"):
             shutil.copyfile(HERE / name, work / name)
         # For local XeTeX builds, use the available system font in the scratch
         # directory. Elsewhere main.tex requests TeX Gyre Termes from TeX Live.

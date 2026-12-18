@@ -1,0 +1,50 @@
+{
+  "after": {
+    "distinct_original_targets_by_class": {
+      "partners": 2,
+      "ponds": 6
+    },
+    "imported_groups": 19,
+    "imported_pages": 19,
+    "imported_to_original_by_target_class": {
+      "partners": 20,
+      "ponds": 210
+    },
+    "imported_triples": 833,
+    "original_groups": 313,
+    "original_pages": 1878,
+    "original_triples": 810891,
+    "release_id": "df7c844e-00b9-50bb-b0f1-5427ae7d6f3e"
+  },
+  "before": {
+    "distinct_original_targets_by_class": {},
+    "imported_groups": 0,
+    "imported_pages": 0,
+    "imported_to_original_by_target_class": {},
+    "imported_triples": 0,
+    "original_groups": 313,
+    "original_pages": 1878,
+    "original_triples": 810891,
+    "release_id": "16c6ce16-e28c-5e9c-a766-874fca309c5f"
+  },
+  "common_original_triples": 810891,
+  "imported_batch": "61c1d0bbe8383d95c0599759151d4689453c4d6265cc1b472eff334862e3ac30",
+  "ledger": {
+    "instances": 153862,
+    "resolved_records": 810891,
+    "shards": 362,
+    "tables": 66,
+    "unique_triples": 810891,
+    "unresolved_excluded": 43
+  },
+  "original_batch": "a4d78be79a83ac2516ac2742a17222589940c85e3dd9190134c3e0ff799b4524",
+  "original_differences": {
+    "after_only": 0,
+    "after_only_vs_ledger": 0,
+    "before_only": 0,
+    "before_only_vs_ledger": 0,
+    "ledger_only_vs_after": 0,
+    "ledger_only_vs_before": 0
+  },
+  "scope": "Published observed outgoing instance IRIs, grouped by source batch"
+}

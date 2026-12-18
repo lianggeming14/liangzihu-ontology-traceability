@@ -116,9 +116,13 @@ def online(ponds):
     from verify_links import PARENT, RELEASE, session, local_get
     check([PARENT, RELEASE] == PINS, "Wrong release pair")
 
-    def data(path, pin):
+    def data(path, pin, sizes=None):
         raw = local_get("/ontology/data/" + path + "?release_id=" + pin, pin)
-        return json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw)
+        body = gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw
+        if sizes is not None:
+            check(raw.startswith(b"\x1f\x8b"), "Expected a gzipped relation block")
+            sizes.update(gzip_bytes=len(raw), json_bytes=len(body))
+        return json.loads(body)
 
     panels, index = {}, {}
     for pin in PINS:
@@ -137,11 +141,11 @@ def online(ponds):
         parent, child = [index[pin][pond] for pin in PINS]
         check(child["incoming_pages"][:-1] == parent["incoming_pages"], "Unexpected shard change")
         links = []
-        sizes = []
+        sizes, payload = [], Counter()
         for i, path in enumerate(child["incoming_pages"]):
             check(re.fullmatch(r"relations/(csv_ponds/[a-f0-9-]{36}/incoming-\d{5}|"
                                r"csv_l4_bindings/[a-f0-9]{64}/incoming)\.json\.gz", path), "Invalid path")
-            part = data(path, RELEASE)
+            part = data(path, RELEASE, payload)
             if i < len(parent["incoming_pages"]):
                 check(part == data(path, PARENT), "Original shard changed")
             check(part["instance_iri"] == original["iri"] and part["direction"] == "incoming",
@@ -151,7 +155,7 @@ def online(ponds):
         check(len(links) == child["incoming_count"] and sum(sizes[:-1]) == parent["incoming_count"],
               "Edge count mismatch")
         panels[pond] = dict(previous=parent["incoming_count"], added=sizes[-1],
-                            current=child["incoming_count"], current_chunks=sizes)
+                            current=child["incoming_count"], current_chunks=sizes, payload=dict(payload))
         # Keep raw identifiers only in memory for the order check.
         child["_sources"] = links
 
