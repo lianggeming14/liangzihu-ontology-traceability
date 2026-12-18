@@ -19,6 +19,7 @@ LABELS = [
     ("选择销售单", "Choose sale"), ("武昌鱼", "Wuchang bream"), ("鲢鱼", "Silver carp"),
     (" 的销售份额均为 ", " each account for "), ("销售份额", "Shares"), ("按鱼群合计 · kg", "Cohort totals in kg"),
     ("受控演示 · 只改变一处证据", "Controlled substitutions"),
+    ("只换同塘起捕号", "Swap harvest ID"),
     ("只换图线", "Swap line"), ("只换同值出处", "Swap citation"), (">复原<", ">Reset<"),
     ("起捕当日零点至十三点的逐小时溶氧记录", "Hourly dissolved oxygen readings before harvest"),
     ("拖动查看起捕前的整点观测　·　北京时间", "Move the cursor to inspect the source row. All hours are local (UTC+8)."),
@@ -40,8 +41,9 @@ LABELS = [
 FOOT = """<footer>Simulated 2025 ledger. The test changes the view, leaving the source data intact.
 <details><summary>Data scope</summary>Each water record describes a pond. The display covers 00:00 to 13:00 on the day of a 14:00 harvest. Row numbers exclude the header. This local replay uses deterministic rules. No model or live service is required.<br>Batch SHA-256 <span id="batch"></span></details></footer>"""
 TIPS = [
-    "The chart and citation come from a different pond. The sale total is unchanged.",
-    "Same reading, wrong source. The cited row belongs to a different pond.",
+    "Trace mismatch. Check the harvest and occupancy identifiers for this share.",
+    "Chart and record mismatch. Check the pond and harvest date.",
+    "The curve matches. Check the observation time and source row.",
     "Correct citation, wrong curve. The plotted series belongs to another pond.",
 ]
 COMPACT = """
@@ -63,7 +65,7 @@ def build():
     src = re.sub(r"<footer>.*?</footer>", FOOT, src, flags=re.S)
     src = re.sub(r'<p class="muted tip">.*?</p>',
                  '<p class="muted tip">A share may span several grades. Select a cohort to inspect its allocations.</p>', src)
-    for start, new in zip(["发现跨塘", "读数与图线", "引用的观测行"], TIPS):
+    for start, new in zip(["履历编号", "曲线和观测", "图线吻合", "引用的观测行"], TIPS):
         src = re.sub(start + "[^']+", new, src)
     for old, new in LABELS:
         src = src.replace(old, new)

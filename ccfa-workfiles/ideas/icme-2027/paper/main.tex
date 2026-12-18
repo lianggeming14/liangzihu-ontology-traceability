@@ -14,38 +14,42 @@
 \maketitle
 
 \begin{abstract}
-A buyer tracing a fish shipment may see a balanced invoice, a valid water record, and a plausible chart for the wrong pond. We present an ontology-guided interface that links sales allocations to harvests, fish cohorts, occupancy intervals, and hourly observations. An inspector checks both the record cited at the cursor and the geometry drawn in the browser. A companion interface reopens evidence from a read-only agricultural agent. Its browser test exposed a pagination failure on one of eighteen links after a data update. Using a simulated farm ledger, we replayed 56 unmodified selections and 312 controlled substitutions. Record checks missed all 104 geometry-only swaps. Geometry checks missed all 48 substitutions of equal-valued citations. Joint checks distinguished every constructed substitution from the unmodified selections and agreed with an independent SQL reconstruction. These findings characterize failure modes over twelve pond-day series from two harvest dates.
+Two fish cohorts can share every water observation and still require different harvest records. Two ponds can also yield identical oxygen readings at the same hour. We present a retrospective interface for aquaculture digital twins that traces a sale through an ontology of allocations, harvests and pond occupancy. It checks the event identifiers, cited observations and plotted marks in the browser against the selected share. On a simulated farm, we replayed 56 original selections, 16 valid panel exchanges between co-occupants and 328 controlled faults. Checking the curve and citation together missed all 16 substitutions of a co-occupant's harvest identifier. Adding the event check rejected all constructed faults and accepted all controls. The replay covers twelve pond-day series on two harvest dates. A separate inspection of archived agricultural agent traces exposed a broken relationship view after a data update.
 \end{abstract}
 
 \section{Introduction}
-A shipment of 3,648.207\,kg of Wuchang bream draws on eight fish cohorts from six ponds. Two cohorts, C13 and C14, originated in the same stock split. Each contributed exactly 92.410\,kg. A receiver selects C13 to inspect the water conditions on the morning of harvest. At 06:00, the two ponds have different dissolved oxygen readings. At 08:00 both read 6.01\,mg/L (Fig.~\ref{fig:water}). A chart can then point to the wrong observation while displaying the correct number at the cursor. Even checking the whole line would miss a substitution confined to this citation.
+A shipment of 3,648.207\,kg of Wuchang bream from a simulated farm draws on eight cohorts from six ponds. A receiver selects the 92.410\,kg attributed to cohort C13 to check its history. Which other fish in the shipment can legitimately share that history?
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{water.pdf}
-\caption{Two equally weighted shares of one simulated sale. The curves differ at 06:00. At 08:00 the readings coincide, but the observation identifiers below the intersection refer to different ponds. The fish were harvested at 14:00.}
+\caption{C13 and C14 each contribute 92.410\,kg to one simulated sale. At 06:00 their ponds have different readings. At the shared point at 08:00 two different observation identifiers support the same value. Both catches occurred at 14:00.}
 \label{fig:water}
 \end{figure}
 
-The discrepancy matters because a farm changes over time. A cohort can split between ponds and undergo several harvests. The same sale can combine grade-specific allocations from several harvests. A water reading describes the pond shared by its occupants, whereas a feeding record names a particular cohort. A link to a valid row establishes the provenance of a value. A receiver must also establish whether the row describes the selected fish at the relevant time.
+Cohort C14 appears to be a good match. It came from the same stock split, contributed exactly the same weight and had the same dissolved oxygen reading at 08:00 (Fig.~\ref{fig:water}). But C14 was in another pond. Pointing the cursor to its water record leaves both the displayed number and the line unchanged while sending the receiver to the wrong source.
 
-Farm digital twins represent the changing states of agricultural objects~\cite{verdouw}. We address the retrospective interface through which people inspect those states. Our implementation operates on versioned records, with an instrumented replay of a simulated production cycle. The physical farm, live control, and prediction of fish growth lie outside the evaluation. The motivating shipment and all production quantities in this paper come from the simulation.
+Now consider C03. Its share weighed 608.413\,kg. It occupied pond P02 alongside C13 and legitimately shares the entire morning curve and every cited observation with C13. Even perfect agreement between a curve and its sources would leave a swap of their harvest identifiers undetected.
 
-We present an ontology-guided system that preserves candidate identities on a map and relationship roles in a graph. Its sales replay connects a selected share to observations and checks the plotted marks against their source. A companion inspector reopens records that an agricultural agent retrieved at a particular release. To isolate the failure modes of the two checks, we construct substitutions that preserve shipment weights and compare the resulting views with an independent relational reconstruction.
+These cases expose two different questions for a farm digital twin~\cite{verdouw}. Which observations describe the environment of the selected fish, and which events identify the fish sold? The answer changes with the object being displayed. A water measurement describes a pond. A harvest removes a particular group of fish, sometimes leaving the rest of its cohort in place.
+
+We present a system for inspecting historical farm states. Its ontology preserves the roles that objects play in a sale and the time interval over which a pond record applies. We translate those distinctions into checks on the identifiers, citations and marks rendered in a browser. Our evaluation pairs changes that should preserve a view with changes that should invalidate it. We also examine what remains accessible when an investigator follows a read-only agricultural agent's references into a published farm record.
 
 \section{Related Work}
 \textbf{Agricultural information systems.}
-AquaGraph organizes aquaculture assets, sensor readings, and operations in a graph and discusses tracking groups through splits and merges~\cite{aquagraph}. The difficulty is consequential for downstream analysis. Persson et al.~\cite{salmon} excluded mixed, split, or terminated fish groups from a subset of a salmon mortality study. In contrast to a stable group identifier, the harvest allocation in our system gives a receiver an explicit event at which to stop a retrospective query. Agricultural agents have also been evaluated in crop simulation environments with tools for management decisions~\cite{agri}. Here the agent acts as a read-only investigator. Its retrieved records can be inspected separately from its conclusions.
+AquaGraph organizes aquaculture assets, sensor readings and operations in a graph and discusses tracking groups through splits and merges~\cite{aquagraph}. The difficulty matters in practice. Persson et al.~\cite{salmon} excluded mixed, split or terminated fish groups from a subset of a salmon mortality study. For sales traceability we use the allocation to identify the harvest that ends each share's history. Agricultural agents can use tools for management decisions in simulated crop environments~\cite{agri}. Our agent study concerns the evidence an investigator can reopen after a lookup.
 
 \textbf{Coordinated views and provenance.}
 Psallidas and Wu~\cite{provenance} express interactions such as linked selection through lineage between input and output records. Qu and Hullman~\cite{qu} study consistency constraints on encodings across views. MV-Bench~\cite{mv} evaluates data bindings and interactions in coordinated interfaces. Our question arises even when all views use the intended fields and scales. Two records of the same property, measured at the same hour, can have different subjects. The eligibility of a record depends on the selected transaction and the animal group's history.
 
 \textbf{Multimedia authoring and verification.}
-Auto-Slides~\cite{slides} couples structured plans, source verification, and interactive revision. DataMagic~\cite{magic} coordinates charts, narration, and animation through shared data references. We ask what happens when a reference remains valid in isolation after a change in the selected entity. Inspired by metamorphic tests of visualizations~\cite{mirages}, we hold sales totals constant and vary the relationship between the view and its subject. We inspect the browser's vector elements as well as its textual references.
+Auto-Slides~\cite{slides} connects structured plans with source verification and interactive revision. DataMagic~\cite{magic} coordinates charts, narration and animation through shared data references. McNutt et al.~\cite{mirages} test visualizations by changing data or chart specifications. We hold the underlying farm records fixed and intervene after rendering. The expected response depends on the relation between the selected and substituted subjects. A shared water panel can be valid even when a shared harvest identifier is an error.
 
 \section{The Farm Evidence System}
 \label{sec:system}
-The platform stores structured records in PostgreSQL, spatial geometry in PostGIS, and typed relationships in RDF served by Fuseki. A publisher checks imports, reads back the projected data, validates graph constraints with SHACL, and activates a release. Historical releases remain addressable. A common object identifier (IRI) connects an instance to the map, relationship browser, and resource endpoint where applicable. A release identifier selects the state of the database that the user intends to inspect.
+The same physical location can support several candidate identities on a map, several cohorts in a pond, or several roles in a transfer. Our system retains the alternatives until a selection supplies the relation needed to interpret them.
+
+PostgreSQL stores farm records, PostGIS holds spatial geometry and Fuseki serves typed RDF relationships. Before activating a release, the publisher checks imports, reads back the projected data and validates graph constraints with SHACL. The pair of release identifier and object IRI selects a historical resource. The relationship browser and map use that pair when opening a linked view.
 
 \begin{figure*}[t]
 \centering
@@ -73,35 +77,52 @@ Let $a$ be a unique allocation row with sale $s(a)$, harvest $h(a)$, and allocat
  A_{s,c}=\{a:s(a)=s,\ c(h(a))=c\},\quad
  M_{s,c}=\sum_{a\in A_{s,c}}m(a).
 \end{equation}
-Grade-specific allocations contribute once each. In the snapshot, all rows of a given share refer to one harvest. If a shipment draws on several harvests of the same cohort, their time windows must be handled separately. The replay builder stops on such a case, rather than silently selecting a harvest.
+Each grade allocation contributes once. In this snapshot all rows for a share refer to one harvest. If a shipment draws on several harvests of the same cohort, the builder stops because each harvest would require its own time window.
 
 Each relevant relation has a role. A sale item designates a grade. The allocation identifies the catch, and an occupancy record establishes where the harvested cohort was kept. A join on a pond name alone would be particularly misleading here. Every one of the fourteen sale items receives fish from all six simulated ponds. The set of source ponds cannot distinguish the items.
 
-The receiver can now check which water measurements belong to the production history. Write $[b,e)$ for the cohort's occupancy in the harvest pond, and $d(t)$ for local midnight on the harvest date. We verify $b\leq t\leq e$ for the harvest. The eligible observations for the morning panel are
+Let $b$ and $e$ denote entry and departure of the cohort in the harvest pond and let $d(t)$ be local midnight on the catch date. A valid catch occurs at $b\leq t\leq e$. Water measurements are eligible for this panel only during occupancy $[b,e)$ and before the catch,
 \begin{align}
  W(h)=\{w:\ &p(w)=p(h),\ \mathrm{context}(w)=\mathrm{pond},\nonumber\\
              &\max(b,d(t))\leq t(w)<\min(t,e)\}.
  \label{eq:window}
 \end{align}
-Here $t=t(h)$ and $t(w)$ is the observation time. A final harvest may occur exactly at departure. A reading at departure is excluded. A partial harvest can occur months before departure, so occupancy alone would admit readings taken after the sold fish had left. The date restriction defines the requested panel, not the entire life history.
+where $t=t(h)$ and $t(w)$ is the observation time. A final harvest may coincide with departure. A reading at departure is excluded. A partial harvest can occur months before departure, so occupancy alone would admit readings taken after the sold fish had left.
 
 For the shipment in Fig.~\ref{fig:water}, the two grade allocations for C13 are 58.577 and 33.833\,kg. C14 has 59.279 and 33.131\,kg. Their sums match despite different grade compositions. Both cohorts underwent a partial harvest on September 15. Their occupancy records extend to November 20. Selecting the September share sets the upper bound at the September catch even though the remaining stock stayed in the pond.
 
-\subsection{Checking the view that the user receives}
+\subsection{Checking the rendered view}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.972\textwidth]{interface.png}
-\caption{Sales replay during an equal-value citation substitution. C13 remains selected on the left and the plotted line still shows its pond, P02. The locator at the bottom now names a P03 observation, O3\_257\_08. The warning identifies the pond mismatch. This is a browser capture of the English interface with a controlled substitution.}
+\includegraphics[width=0.92\textwidth,trim=0 50 0 72,clip]{audit.png}\par
+\smallskip
+{\footnotesize
+\begin{tabular*}{0.915\textwidth}{@{\extracolsep{\fill}}llrrlll@{}}
+\toprule
+Cohort & Harvest & Share (kg) & Pond & At 08:00 (mg/L) & Observation & Relation to C13\\
+\midrule
+C13 & HAR000013 & 92.410 & P02 & 6.01 & O2\_257\_08 & Selected share\\
+C03 & HAR000003 & 608.413 & P02 & 6.01 & O2\_257\_08 & Same water, different catch\\
+C14 & HAR000014 & 92.410 & P03 & 6.01 & O3\_257\_08 & Same value, different source\\
+\bottomrule
+\end{tabular*}\par}
+\caption{Auditing one simulated sale. (a) The selected share determines the harvest and cohort. (b) The time window restricts eligible records to the occupied pond before the catch. (c) A controlled substitution preserves the line but cites the other pond. The source rows below the diagram show why C13 can share its water record with C03, yet cannot borrow either neighbor's harvest identifier.}
 \label{fig:interface}
 \end{figure*}
 
-The offline replay client (Fig.~\ref{fig:interface}) holds the validated share records and a compact array of eligible measurements. At each hour, an observation contains its identifier, dissolved oxygen value, and source row. The client displays the selected share, harvest, cohort, and occupancy identifier alongside grade weights, an SVG chart, a time cursor, and a citation. A user can select another share or restore the display from the current selection.
+\textbf{When can a view be reused?}
+Fix a release and a selection $q=(s,c)$. Write $H_q$ for the identifiers of the sale, harvest, cohort and stay. At local hour $i$, let $R_q(i)$ be the observation identifier and source row in $W(h)$ and let $Y_q(i)$ be the oxygen value. For each displayed hour,
+\begin{equation}
+ H_q=H_{q'} \ \Longrightarrow\ R_q(i)=R_{q'}(i)\
+ \Longrightarrow\ Y_q(i)=Y_{q'}(i).
+\end{equation}
+Neither converse holds in general. C13 and C03 share all fourteen references despite having distinct harvests. C13 and C14 have the same value at 08:00 despite different references. Each component therefore needs its own check. Under fixed scales the line depends on the whole vector of hourly values, while the citation depends on the source at the selected hour.
 
-We materialize only the records needed for a selection. The build step reconciles allocation sums with saleable harvest mass and each invoice, verifies pond membership and observation context, and constructs an index by pond and date. It rejects duplicate observations and incomplete hourly windows. Keeping the index separate from the plotted series lets the inspector recover the expected observation without consulting the chart's current citation.
+The offline client stores share records separately from observations indexed by pond and date. The builder reconciles allocations with saleable harvest mass and invoice totals and checks membership, context and hourly coverage. It rejects duplicates and incomplete windows. The selected share determines the expected history independently of the browser's citation (Fig.~\ref{fig:interface}).
 
-The inspector applies two tests to the rendered elements. The \emph{record test} reads the selected group, legend, local date, cursor time, numeric value, and source locator from the document. It compares these with the expected tuple for the selected group and hour in the fixed source batch. It also checks the sale total and source row existence. The \emph{geometry test} reads the SVG polyline and circle coordinates. It inverts the fixed linear scales and requires the displayed samples to coincide with the expected hourly series. It checks both layers because a line and its markers can be updated separately. The joint check accepts a view only if both tests pass.
+For each sale and cohort the inspector evaluates three conditions. The \emph{trace} test reads the four displayed identifiers for sale, harvest, cohort and occupancy. They must match the selected path in the ledger. The \emph{record} test checks the selected controls, source batch, pond and date label, hour, oxygen value, observation identifier and source row against the indexed sample. It also checks row existence and reconciliation of the embedded allocations. The \emph{geometry} test reads the SVG polyline and marker centers. It inverts the fixed linear scales and compares all fourteen samples with the indexed series. Both layers matter because a browser can update markers and lines separately.
 
-This separation follows the ways a displayed result can become inconsistent. A stale line can persist across a selection change even when the textual fields update correctly. Conversely, a correct line may have an incorrect cursor citation. Inspecting only the query result cannot observe a fault introduced after the plotting data have been prepared. Our implementation inspects SVG coordinates in the plot's local coordinate system. Pixel occlusion, CSS transformations, and raster display faults are beyond this check.
+An alert appears if any condition fails. Reset reconstructs the display from the selected share. In the example, the line remains valid for C13. The reference at 08:00 names row 23,697 in the water table, although the selected path requires row 14,937. Switching to C03 changes the correct harvest identifier and leaves that row unchanged.
 
 \subsection{Reopening evidence from an agricultural agent}
 A second client allows a reviewer to compare an agricultural agent's structured answer, actual tool trace, and reference result. The tool set supports lookup, record reading, traversal of adjacent relations, counting, map attribute retrieval, and calculation. The client works from an archive of read-only calls. It only creates a link if the trace belongs to the selected release, the result contains an object IRI in the allowed namespace, and the route matches the tool. A returned release identifier must match the trace whenever present.
@@ -139,25 +160,31 @@ A further ambiguity arises when two cohorts occupy one pond. Of 3,479 distinct o
 
 \begin{table*}[t]
 \centering
-\caption{Views rejected per condition. Rejection of an original view is a false alarm. A view fails if any of its fourteen cursor positions fails. SQL reconstruction uses both records and geometry. Reset checks the line, markers, and a designated cursor after a single restore action.}
+\caption{Number of views rejected. A single failed hour rejects a view. Water combines record and geometry checks. Full adds the trace identifiers. The first two rows are valid controls. The shared panels repeat existing observations.}
 \label{tab:replay}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular*}{0.96\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Condition & Views & Row + mass & Record & Geometry & Joint & SQL reconstruction & Reset correct\\
+Rendered condition & Views & Row + mass & Record & Geometry & Trace & Water & Full & SQL check\\
 \midrule
-Original & 56 & 0 & 0 & 0 & 0 & 0 & ---\\
-Other pond's panel & 104 & 0 & 104 & 104 & 104 & 104 & 104\\
-Geometry only & 104 & 0 & 0 & 104 & 104 & 104 & 104\\
-Equal-value citation & 48 & 0 & 48 & 0 & 48 & 48 & 48\\
-Other harvest date & 56 & 0 & 56 & 56 & 56 & 56 & 56\\
+Original selection & 56 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+Shared pond panel & 16 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+\midrule
+Other pond's panel & 104 & 0 & 104 & 104 & 0 & 104 & 104 & 104\\
+Geometry only & 104 & 0 & 0 & 104 & 0 & 104 & 104 & 104\\
+Equal-value citation & 48 & 0 & 48 & 0 & 0 & 48 & 48 & 48\\
+Other harvest date & 56 & 0 & 56 & 56 & 0 & 56 & 56 & 56\\
+Co-occupant's harvest ID & 16 & 0 & 0 & 0 & 16 & 0 & 16 & 16\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
 \subsection{Controlled substitutions}
 The single simulated farm has eight sales, fourteen sale items, 28 harvests, and 100 allocation rows. Four sales contain Wuchang bream and four contain silver carp. Allocations reconcile to each sale item, sale, and harvest's saleable mass. The 56 sale--cohort selections reference twelve distinct pond-day series, each with fourteen hourly readings from 00:00 to 13:00 before the 14:00 catch. There are two harvest dates.
 
-Within each sale, we enumerate shares of identical total mass from different ponds on the same date. Forty-six of the 56 selections have a match. There are 52 unordered pairs, or 104 directed substitutions. Since several sales reuse harvests, these correspond to just 17 distinct unordered pond pairs indexed by date. We construct four fault families after a normal browser render.
+\textbf{Before intervention.}
+The eight sales contain 172 unordered pairs of distinct shares within an invoice. Eight pairs share a pond and all fourteen source rows. Among the other 164 pairs, 42 agree in oxygen value at one hour despite citing different observations. Exactly 24 of those 42 pairs also agree in mass. These counts describe the unmodified ledger and include repeated harvests.
+
+We enumerate all equal-mass pairs from different ponds within each sale. Forty-six selections have a match. The 52 unordered pairs yield 104 directed substitutions across 17 distinct pond pairs indexed by date. After a normal render we inject one of the following changes.
 
 \begin{itemize}
 \item \textbf{Panel.} Replace the chart, legend, cursor reading, and citation with those of the matched share. All elements of the replacement panel agree with each other.
@@ -166,24 +193,32 @@ Within each sale, we enumerate shares of identical total mass from different pon
 \item \textbf{Date.} For each selection, substitute the same pond's panel from the other harvest day. The replacement may precede or follow the requested date.
 \end{itemize}
 
-We compare row existence plus mass reconciliation, the record test, the geometry test, and their joint application. For the first check the cited identifier, source row, and value must coexist in the evidence array and grade allocations must sum to the sales weight. The inspector uses the requested selection and hour. It ignores the injection parameters, alert text, and colors.
+\textbf{Same pond, different harvest.}
+We separately enumerate co-occupants from the same sale, pond and catch time. Eight unordered pairs yield sixteen directed cases covering four distinct pairs of harvests. In each direction we first copy the donor's water panel into the selected view. This is a valid exchange because the two cohorts share every sample. In a separate run we change only the displayed harvest identifier to the donor's. The sale still balances and the chart, cursor and citation remain correct. This paired control tests whether a viewer can distinguish a pond-level observation from a cohort-specific event.
 
-We reconstructed the target series independently with an in-memory SQL query over the original normalized source shards. It sums allocation grams per sale and harvest and joins harvests, stays, and water measurements using Eq.~\eqref{eq:window}. The browser harness extracts the SVG points and displayed metadata, verifies that the intended substitutions took effect, and checks each detector decision against the SQL reconstruction. The comparison uses the same eligibility rules and source records, with separate implementations of the joins and the rendering checks.
+\textbf{Verification protocol.}
+We first check whether the cited identifier, source row and value coexist in the evidence array and the embedded grade allocations sum to the invoice weight. We then apply the three display checks individually and in combination. They receive the requested selection and hour, without the injection label or donor identity.
+
+A separate in-memory SQL query sums allocation grams by sale and harvest and joins harvests, stays and measurements from the normalized source shards using Eq.~\eqref{eq:window}. A Python harness reads the browser output, verifies the substitutions and compares the record, geometry, trace and combined decisions at each cursor position against this reconstruction. It also verifies that the alert state agrees with the combined decision. The SQL comparison tests implementation consistency under shared sources and rules.
 
 \subsection{Which errors survive?}
+We replayed 400 views at 5,600 cursor positions in headless Chrome (Table~\ref{tab:replay}). Every view passed row existence and mass reconciliation by construction. All twelve complete curves are distinct, so geometry alone caught every whole-panel replacement. Checking only the record also sufficed on those replacements.
 
-We evaluated 368 views at 5,152 cursor positions in headless Chrome (Table~\ref{tab:replay}). Row existence and mass reconciliation accepted every view. This is expected because each substitution preserves both facts. All twelve complete curves are distinct. A numeric redraw check alone therefore identified all 104 substituted panels and 56 wrong-date panels. The record check identified exactly the same cases in these two families. Whole-panel replacement alone would give no reason to prefer the joint test.
+\textbf{Time.}
+All 56 wrong-date panels came from within the cohort's occupancy. In 28 cases a November panel described water after the September partial catch. In the other 28 cases a September panel preceded the November catch but fell outside the requested day. A cutoff at the catch would exclude only the first half. The requested date excludes both.
 
-The partial substitutions separate the checks. The record test accepted all 104 views with stale geometry. The geometry test accepted all 48 wrong citations that preserved the numeric value. At 08:00 in Fig.~\ref{fig:water}, a receiver looking at the C13 chart could be sent to the C14 pond's row for the same 6.01\,mg/L reading. The series, cursor value, and nominal sampling hour would still agree. Recovering the intended reference requires checking pond identity through the selected harvest.
+\textbf{Water.}
+The record check missed all 104 geometry substitutions. The geometry check missed all 48 citation substitutions, including the example in Fig.~\ref{fig:interface}. The two checks together caught all 312 water faults. They also accepted every harvest substitution. The observation index is identical for the co-occupants, so even a complete sequence of correct citations cannot distinguish their catches.
 
-The joint test rejected all 312 controlled faults and accepted all 56 unmodified views. SQL reconstruction gave the same decisions. A single restore action returned the expected line and citation for each faulty view. We checked the substituted hour for citation faults and 06:00 otherwise. These are deterministic results under a specified fault model. The representation matters because it retains the selected event and applicable interval through to the final marks. A relational implementation that enforces the same conditions achieves the same coverage.
+\textbf{Event identity.}
+The trace check rejected the 16 foreign harvest identifiers and accepted all 16 valid exchanges. Together the three checks rejected all 328 constructed faults and accepted the 56 originals and 16 shared panels. The SQL reconstruction agreed throughout. After one reset per rejected view we verified the trace identifiers, line, markers and citation at the substituted hour for citation faults and at 06:00 otherwise.
 
 \subsection{Agent evidence coverage}
-We inspected a separate archive of 30 task definitions, of which 23 had executable API paths. Seven involving unavailable integrations were skipped. All 23 fixed reference paths were executable. In ten seeded runs per executable task with a quantized Qwen3-14B, 80 of 230 runs met the complete protocol, which required the prescribed tool path, facts, evidence, and normal completion. This strict metric can penalize alternative paths. The fixed paths were supplied in advance and are a check of availability.
+In a separate archive, 23 of 30 tasks had executable API paths. Seven required unavailable integrations. All 23 fixed reference paths ran successfully. In ten seeded runs per executable task with a quantized Qwen3-14B, 80 of 230 runs satisfied the required tool steps, ordering constraints, facts, evidence and completion criteria. This strict protocol can penalize alternative paths. We analyze whether the actual records retrieved remain accessible even when an answer fails.
 
 Of 600 recorded calls, 287 returned linkable object identifiers. They covered 179 runs and twelve distinct objects. The viewer produced eighteen distinct links, ten to evidence tabs, six to relationship tabs, and two to map selections. Read-only checks against the fixed release confirmed that all twelve objects existed. We then opened each distinct link in a fresh browser document and checked the release, object, and selected tab or map geometry. Ten source tabs and two maps opened as expected. Only five of six relationship views loaded.
 
-The failed link provides an example outside our controlled substitutions. After the transaction import, pond P05 had 21,425 incoming relationships. The browser inferred five files from a block capacity of 4,800 records. The published index instead listed four full blocks, one block of 2,204, and an additional file with 21 records from the import. The counts agree, but the original browser rejected the pagination metadata. Its source tab remained accessible. We mark the affected link in the inspector rather than presenting a missing list as evidence that no relationships exist.
+Pond P05 illustrates why checking the identifier alone was insufficient. After import, the pond had 21,425 incoming relationships. At 4,800 records per block the browser expected five numbered files. The index listed four full blocks, one with 2,204 entries and an appended file with 21. The counts agree, but the browser rejected the pagination metadata. The source tab remained accessible. The inspector flags the failed link so the missing list cannot be mistaken for an empty set of relationships.
 
 The failed relationship link occurs in 19 tool returns across 18 runs. Ten of these runs have no other link. Mapping the 17 working destinations back to the archive gives 268 of 287 linked returns and 169 of 230 runs with at least one working destination. We checked distinct destinations, without repeating the historical model calls.
 
@@ -191,20 +226,23 @@ The failed relationship link occurs in 19 tool returns across 18 runs. Ten of th
 We changed the reader in a temporary browser session while keeping the published data and server unchanged. For an index with an appended block, the reader validates the path pattern, object, direction, graph, edge uniqueness, and total count. It locates each page by cumulative block length. All eighteen destinations then opened. We compared the final three pages with the original source identifiers in storage order. Page 1,784 contained eight entries from the original block and four from the append. The following pages held twelve and five appended entries. All 29 positions agreed. Returning to the published client reproduced the failure. The alternative reader loads all six blocks on first use. Its additional memory and latency have not been measured.
 
 \textbf{Interpreting the trace.}
-A successful sales lookup followed a sale to cohort C005 and then pond P03. In a separate settlement task the agent found a deduction identifier, failed to read its value, and proceeded to a calculation. Opening the prior relationship exposes the gap between finding a record and using its contents. The evidence viewer preserves that gap. It does not substitute a reference solution for the tool output.
+In one case the agent followed a sale to cohort C005 and then pond P03. In a separate settlement task it found a deduction identifier, failed to read the amount and proceeded to a calculation. Reopening the relationship lets an investigator distinguish finding a record from using its contents.
+
 
 \section{Discussion and Limitations}
-A valid label and a stale plot require a different check from a correct plot and an inapplicable citation. The selection, including its event and applicable interval, must remain available at the point where marks and references are inspected. Testing only a database join or only a screenshot misses at least one of these cases.
+The design question is which parts of a view may be reused after a selection change. In a shared pond the same water panel can accompany several cohorts. Reusing the event identifier under the same rule assigns the sale to another catch. In the agent viewer, one object can likewise have a working source tab and an inaccessible relationship tab. The relevant unit of verification there is a particular view of an object at a specified release.
 
 The simulation has repeated allocations and few distinct pond days. Equal weights provide controlled alternatives and may be uncommon in field data. We report counts instead of estimating an error prevalence or treating the repeated views as independent trials. The source tables, their graph projection, and the SQL check can all share a faulty source assertion. The map likewise preserves candidate identities without establishing a geographic ground truth.
 
-The inspector assumes known scales, fixed hourly sampling, and one harvest per sale--cohort selection. It cannot detect a consistent substitution upstream of both the display and the reference data. The tests do not measure online dialogue, a combined agent-to-chart workflow, or the time an operator needs to repair a report. A field deployment would need verified pond bindings and a study with receivers before making claims about labor savings or farm outcomes.
+All catches occur at 14:00 after a stay that began before the catch date. Given the correct pond and date, a fixed fourteen-hour lookup would return the same series. These data cannot establish a gain from interval reasoning over that shortcut, or over equivalent SQL. The ontology supplies the relations that determine which fields may agree.
+
+We assume a trusted selection and one harvest per share. We inspect local SVG coordinates and specific text fields. CSS transforms, occlusion, visible weight labels and upstream errors shared by both reference and display can escape these checks. The study measures neither a live agent-to-chart workflow nor operator time, growth prediction or farm outcomes.
 
 \section{Conclusion}
-A shipment can balance to the gram while its environmental history refers to the wrong pond. Our system makes this distinction inspectable through typed relationships, versioned evidence, and checks of the rendered chart. In the replay, either individual check sufficed for whole-panel substitutions. Only their combination covered both stale geometry and equal-valued references. This gives implementers a concrete regression test for the boundary between farm records and a multimedia interface.
+An aquaculture record can belong to a pond, a cohort or a particular catch. Preserving those distinctions through rendering lets a receiver check the event behind a shipment as well as the marks and sources on its water chart. The paired replay provides a regression test for both correct reuse and mistaken attribution.
 
 \section*{Acknowledgments}
-OpenAI Codex assisted with literature retrieval and generated draft text for all sections, the plotting and replay scripts, and the evidence inspection and evaluation code used in this study.
+OpenAI Codex assisted with literature retrieval and drafted all sections, the plotting and replay scripts, and the evaluation code. OpenAI GPT Image generated the flow diagram in Fig.~\ref{fig:interface}.
 
 \begin{thebibliography}{10}
 \bibitem{verdouw}

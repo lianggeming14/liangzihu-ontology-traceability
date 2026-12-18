@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 import gzip
 import hashlib
-from itertools import permutations
+from itertools import combinations, permutations
 import json
 import os
 from pathlib import Path
@@ -62,10 +62,10 @@ def oracle():
         (w["id"], w["pond_id"], w["observed_at"], w["do_mg_l"], line)
         for w, line in records("water_observations") if w["measurement_context"] == "pond"))
     result = {}
-    for sale, c, pond, day, grams, hour, wid, oxygen, row in db.execute("""
+    for sale, c, pond, day, grams, hour, wid, oxygen, row, hid, sid, start, end, catch in db.execute("""
         with g as (select sale,harvest,sum(grams) grams from alloc group by sale,harvest)
         select g.sale,h.cohort,h.pond,substr(h.caught,1,10),g.grams,
-               substr(w.stamp,12,2),w.id,w.oxygen,w.line
+               substr(w.stamp,12,2),w.id,w.oxygen,w.line,h.id,s.id,s.enter,s.exit,h.caught
         from g join harvest h on g.harvest=h.id
         join stay s on h.cohort=s.cohort and h.pond=s.pond
           and s.enter<=h.caught and h.caught<=s.exit
@@ -73,7 +73,10 @@ def oracle():
           and w.stamp>=substr(h.caught,1,10) and w.stamp<h.caught
         order by g.sale,h.cohort,w.stamp
     """):
-        entry = result.setdefault((sale, c), dict(pond=pond, day=day, grams=grams, samples=[]))
+        trace = [sale, hid, c, sid]
+        entry = result.setdefault((sale, c), dict(pond=pond, day=day, grams=grams, samples=[],
+                                                    trace=trace, start=start, end=end, catch=catch))
+        require(entry["trace"] == trace, "Non-unique harvest or stay")
         require(len(entry["samples"]) == int(hour), "Expected complete hourly samples")
         entry["samples"].append([wid, float(oxygen), row])
     db.close()
@@ -82,16 +85,46 @@ def oracle():
     return result
 
 
+def census(gold):
+    """All unordered within-invoice pairs, before any matching or injection."""
+    counts = Counter()
+    for ((s, _), a), ((u, _), b) in combinations(gold.items(), 2):
+        if s != u:
+            continue
+        require(a["catch"] == b["catch"], "Compare simultaneous catches only")
+        same = a["pond"] == b["pond"]
+        shared = a["samples"] == b["samples"]
+        require(same == shared and a["trace"][1] != b["trace"][1], "Check key reuse")
+        matches = sum(x[1] == y[1] for x, y in zip(a["samples"], b["samples"]))
+        counts["within_sale_pairs"] += 1
+        counts["shared_water"] += int(shared)
+        counts["different_ponds"] += int(not same)
+        counts["other_pond_matching_at_one_or_more_hours"] += int(not same and matches > 0)
+        counts["other_pond_matching_hours"] += matches if not same else 0
+        counts["equal_mass_and_other_pond_matching_hours"] += matches if not same and a["grams"] == b["grams"] else 0
+    counts["distinct_harvests"] = len({g["trace"][1] for g in gold.values()})
+    counts["distinct_curves"] = len({tuple(v[1] for v in g["samples"]) for g in gold.values()})
+    return counts
+
+
 def design(gold):
     grouped = defaultdict(list)
+    same_pond = defaultdict(list)
     probes = []
     for key, val in gold.items():
         sale, c = key
         grouped[sale, val["day"], val["grams"]].append(key)
+        same_pond[sale, val["pond"], val["catch"]].append(key)
         probes.append(["clean", *key, *key, -1])
         old = next(k for k, other in gold.items()
                    if other["day"] != val["day"] and other["pond"] == val["pond"])
         probes.append(["date", *key, *old, -1])
+    for group in same_pond.values():
+        for key, alt in permutations(group, 2):
+            a, b = gold[key], gold[alt]
+            require(a["samples"] == b["samples"] and a["trace"][1] != b["trace"][1],
+                    "Co-occupants must share the observations but have distinct harvests")
+            probes.extend([[kind, *key, *alt, -1] for kind in ("shared", "harvest")])
     for group in grouped.values():
         for key, alt in permutations(group, 2):
             a, b = gold[key], gold[alt]
@@ -111,13 +144,18 @@ HARNESS = r"""
 <script>
 try {
 const probes=PROBES;
+const trace=()=>Array.from(byId('trace').querySelectorAll('b'),b=>b.textContent);
 function capture(){
   return [byId('legend').textContent,byId('value').textContent,
           byId('record').querySelector('b').textContent,
-          byId('record').children[1].textContent,byId('plot').innerHTML];
+          byId('record').children[1].textContent,byId('plot').innerHTML,trace()];
 }
 function install(v,kind){
-  if(kind==='panel'||kind==='date'){
+  if(kind==='harvest'){
+    byId('trace').querySelectorAll('b')[1].textContent=v[5][1];
+    return;
+  }
+  if(kind==='panel'||kind==='date'||kind==='shared'){
     byId('legend').textContent=v[0];byId('value').textContent=v[1];
   }
   if(kind!=='svg'){
@@ -131,7 +169,7 @@ function measure(){
   const pts=Array.from(line.points,p=>[p.x,p.y]);
   const dots=Array.from(panel.querySelectorAll('circle'),p=>[p.cx.baseVal.value,p.cy.baseVal.value]);
   return [byId('legend').textContent,byId('value').textContent,
-          byId('record').querySelector('b').textContent,byId('record').children[1].textContent,pts,dots];
+          byId('record').querySelector('b').textContent,byId('record').children[1].textContent,trace(),pts,dots];
 }
 function loadGroup(s,c){menu.value=s;choose(c)}
 const saved={},out=[];
@@ -142,20 +180,22 @@ for(const [kind,s,c,u,d,q] of probes){
     saved[k]=Array.from({length:14},(_,h)=>{slider.value=h;renderReading();return capture()});
   }
   loadGroup(s,c);
-  let cases=[], rejected=[false,false,false,false];
+  let cases=[], decisions=[];
   const visit=()=>{
     for(let h=0;h<14;h++){
       slider.value=h;renderReading();
       if(kind!=='clean'&&(q<0||q===h))install(saved[k][h],kind);
       const r=inspectView(s,c,h);
-      [r.linked,r.recorded,r.geometry,r.full].forEach((v,i)=>{if(!v)rejected[i]=true});
-      const z=measure();cases.push(h===0?z:z.slice(0,4));
-      if(h && JSON.stringify(z.slice(4))!==JSON.stringify(cases[0].slice(4)))throw Error('unstable line');
+      diagnose();
+      if(byId('msg').classList.contains('warn')!==!r.full)throw Error('wrong alert state');
+      decisions.push([r.linked,r.recorded,r.geometry,r.path,r.full]);
+      const z=measure();cases.push(h===0?z:z.slice(0,5));
+      if(h && JSON.stringify(z.slice(5))!==JSON.stringify(cases[0].slice(5)))throw Error('unstable line');
     }
   };
   visit();
   let restored=null;
-  if(rejected[3]){
+  if(decisions.some(r=>!r[4])){
     // In a citation-only case, restore at the affected hour itself.
     slider.value=q>=0?q:6;
     renderReading();
@@ -163,12 +203,12 @@ for(const [kind,s,c,u,d,q] of probes){
     byId('restore').click();
     restored=measure();
   }
-  out.push([rejected,cases,restored]);
+  out.push([decisions,cases,restored]);
 }
 // Smoke test actual controls on the illustrative case.
 loadGroup('SALE000001','C13');slider.value=6;renderReading();
 const smoke=[];
-for(const id of ['flip','restore','lineOnly','restore','refOnly','restore']){
+for(const id of ['flip','restore','lineOnly','restore','refOnly','restore','harvestOnly','restore']){
   byId(id).click();smoke.push([id,byId('msg').className,byId('record').querySelector('b').textContent]);
 }
 document.body.innerHTML='<pre id="results"></pre>';
@@ -214,40 +254,58 @@ def score(inputs, gold):
 
     probes, (out, smoke) = inputs
     require(len(probes) == len(out), "Incomplete replay")
-    checkers = ["row_and_mass", "semantic", "svg_redraw", "combined"]
+    checkers = ["row_and_mass", "semantic", "svg_redraw", "trace", "combined"]
     counts, day_pairs, points, donors = defaultdict(Counter), set(), set(), set()
-    for (kind, s, c, u, other, q), (detected, views, recovered) in zip(probes, out):
+    dates, shared_pairs = Counter(), set()
+    for (kind, s, c, u, other, q), (decisions, views, recovered) in zip(probes, out):
         g, source = gold[s, c], gold[u, other]
-        require(len(views) == 14, "Missing cursor positions")
+        require(len(views) == len(decisions) == 14, "Missing cursor positions")
+        if kind == "date":
+            stamps = [f'{source["day"]}T{hour:02}:00:00+08:00' for hour in range(14)]
+            require(all(g["start"] <= h < g["end"] for h in stamps), "Outside stay")
+            dates["after_catch" if min(stamps) >= g["catch"] else "earlier_day"] += 1
+        if kind == "shared":
+            shared_pairs.add(tuple(sorted([source["trace"][1], g["trace"][1]])))
         if kind == "panel":
             day_pairs.add((g["day"], *sorted([g["pond"], source["pond"]])))
             donors.add((s, c))
         if kind == "reference":
             points.add((g["day"], q, *sorted([g["pond"], source["pond"]])))
-        for h, v in enumerate(views):
-            expect = source if kind in ("panel", "date") else g
+        line_ref = source if kind in ("panel", "date", "svg", "shared") else g
+        require(all(matches(coords, line_ref) for coords in views[0][5:]), "Unexpected line geometry")
+        sql_curve = all(matches(coords, g) for coords in views[0][5:])
+        expected_trace = g["trace"].copy()
+        if kind == "harvest":
+            expected_trace[1] = source["trace"][1]
+        sql_reject = False
+        for h, (v, actual) in enumerate(zip(views, decisions)):
+            expect = source if kind in ("panel", "date", "shared") else g
             cite = source if kind == "reference" and q == h else expect
             require(valid(v, h, expect, cite),
                     f"Unexpected displayed metadata: {kind} {s} {c} {h} {v[:4]!r} vs {expect['samples'][h]!r}")
-        line_ref = source if kind in ("panel", "date", "svg") else g
-        require(all(matches(coords, line_ref) for coords in views[0][4:]), "Unexpected line geometry")
-        sql_metadata = all(valid(v, h, g) for h, v in enumerate(views))
-        sql_curve = all(matches(coords, g) for coords in views[0][4:])
-        sql_all = sql_metadata and sql_curve
-        require(detected[1:] == [not sql_metadata, not sql_curve, not sql_all],
-                "Disagreement between DOM checker and independent SQL reconstruction")
+            require(v[4] == expected_trace, "Unexpected trace IDs")
+            record_ok, path_ok = valid(v, h, g), v[4] == g["trace"]
+            sql_all = record_ok and sql_curve and path_ok
+            require(actual[1:] == [record_ok, sql_curve, path_ok, sql_all],
+                    f"SQL disagreement at {kind} {s} {c} {h}")
+            sql_reject |= not sql_all
+        detected = [not all(flags) for flags in zip(*decisions)]
         group = counts[kind]
         group["n"] += 1
         for name, hit in zip(checkers, detected):
             group[name] += int(hit)
-        group["sql_full"] += int(not sql_all)
+        group["water_only"] += int(detected[1] or detected[2])
+        group["sql_full"] += int(sql_reject)
         if recovered:
             group["reset_ok"] += int(valid(recovered, q if q>=0 else 6, g)
-                                      and all(matches(coords, g) for coords in recovered[4:]))
-    require([v[1] for v in smoke] == ["warn", ""] * 3 and smoke[4][2] == "O3_257_08",
+                                      and recovered[4] == g["trace"]
+                                      and all(matches(coords, g) for coords in recovered[5:]))
+    require([v[1] for v in smoke] == ["warn", ""] * 4 and smoke[4][2] == "O3_257_08",
             "Check interactive buttons")
     return dict(snapshot=BATCH, figure_sha256=hashlib.sha256(PAGE.read_bytes()).hexdigest(),
-                protocol="DOM replay of source-preserving perturbations. Counts are rejections.",
+                protocol="DOM replay with co-occupant controls. Counts are rejected views except n and reset_ok.",
+                pair_census=census(gold), distinct_shared_harvest_pairs=len(shared_pairs), date_during_stay=dates,
+                sql_comparisons_per_cursor=["record", "geometry", "trace", "combined"],
                 days=len({r["day"] for r in gold.values()}), distinct_pond_days=len(
                     {(r["day"], r["pond"]) for r in gold.values()}), distinct_pond_pair_days=len(day_pairs),
                 distinct_equal_value_pair_hours=len(points), affected_sale_cohorts=len(donors),

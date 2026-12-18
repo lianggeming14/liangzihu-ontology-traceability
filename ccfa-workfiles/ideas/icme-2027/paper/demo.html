@@ -42,7 +42,7 @@ input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-temp
 <div class="between"><h2 id="title"></h2><button id="flip"></button></div>
 <div class="route" id="trace"></div><div id="parts"></div>
 <div id="msg" role="status"></div>
-<div class="row"><small>Controlled substitutions</small><div><button id="lineOnly">Swap line</button> <button id="refOnly">Swap citation</button> <button id="restore">Reset</button></div></div>
+<div class="row"><small>Controlled substitutions</small><div><button id="harvestOnly">Swap harvest ID</button> <button id="lineOnly">Swap line</button> <button id="refOnly">Swap citation</button> <button id="restore">Reset</button></div></div>
 <div class="chart">
 <div class="between"><strong id="legend"></strong><div id="value"></div></div>
 <svg viewBox="0 0 680 170" role="img" aria-label="Hourly dissolved oxygen readings before harvest" id="plot"></svg>
@@ -114,8 +114,19 @@ function renderReading(){
   const other=match(g,active);
   byId('lineOnly').disabled=!other;
   byId('refOnly').disabled=!equalReading();
+  byId('harvestOnly').disabled=!neighbour();
   diagnose();
 }
+function neighbour(){
+  const groups=data.sales[menu.value].groups, a=groups[active];
+  return Object.values(groups).find(b=>b.pond===a.pond && b.at===a.at && b.harvest!==a.harvest);
+}
+byId('harvestOnly').onclick=()=>{
+  const other=neighbour();if(!other)return;
+  swapped=false;render();
+  byId('trace').querySelectorAll('b')[1].textContent=other.harvest;
+  diagnose();
+};
 function equalReading(){
   const g=data.sales[menu.value].groups,a=g[active],day=a.at.slice(0,10), target=data.water[day+a.pond];
   for(const b of Object.values(g)){
@@ -163,7 +174,9 @@ function inspectView(sale,c,i){
     return close((x-38)/47.5,j) && close(5+(140-y)/36,+p[1]) &&
       close(+dots[j].getAttribute('cx'),x) && close(+dots[j].getAttribute('cy'),y);
   });
-  return {linked,recorded,geometry,full:recorded && geometry};
+  const ids=Array.from(byId('trace').querySelectorAll('b'),b=>b.textContent);
+  const path=ids.length===4 && [sale,a.harvest,c,a.stay].every((id,j)=>ids[j]===id);
+  return {linked,recorded,geometry,path,full:path && recorded && geometry};
 }
 function diagnose(){
   const r=inspectView(menu.value,active,+slider.value);
@@ -171,8 +184,9 @@ function diagnose(){
   byId('msg').className=r.full?'':'warn';
   byId('msg').textContent=r.full?
     'Consistent. '+active+' was in '+a.pond+' at harvest on '+a.at.replace('T',' ')+'.':
-    !r.recorded && !r.geometry?'The chart and citation come from a different pond. The sale total is unchanged.':
-    !r.recorded?'Same reading, wrong source. The cited row belongs to a different pond.':
+    !r.path?'Trace mismatch. Check the harvest and occupancy identifiers for this share.':
+    !r.recorded && !r.geometry?'Chart and record mismatch. Check the pond and harvest date.':
+    !r.recorded?'The curve matches. Check the observation time and source row.':
     'Correct citation, wrong curve. The plotted series belongs to another pond.';
 }
 render();

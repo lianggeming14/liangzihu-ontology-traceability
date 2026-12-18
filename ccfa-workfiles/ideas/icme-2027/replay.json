@@ -30,15 +30,40 @@
       "restore",
       "",
       "O2_257_08"
+    ],
+    [
+      "harvestOnly",
+      "warn",
+      "O2_257_08"
+    ],
+    [
+      "restore",
+      "",
+      "O2_257_08"
     ]
   ],
-  "cursor_positions": 5152,
+  "cursor_positions": 5600,
+  "date_during_stay": {
+    "after_catch": 28,
+    "earlier_day": 28
+  },
   "days": 2,
   "distinct_equal_value_pair_hours": 6,
   "distinct_pond_days": 12,
   "distinct_pond_pair_days": 17,
-  "figure_sha256": "e456ef5d515d4b9aec86b9e5883d4498170d3fb07eef194651a43f6f412b2de3",
-  "protocol": "DOM replay of source-preserving perturbations. Counts are rejections.",
+  "distinct_shared_harvest_pairs": 4,
+  "figure_sha256": "0efafb1e58e26ebc83db7e1d7ce0d4b6ca3c3e404311350f11cae8cb2a1933c3",
+  "pair_census": {
+    "different_ponds": 164,
+    "distinct_curves": 12,
+    "distinct_harvests": 28,
+    "equal_mass_and_other_pond_matching_hours": 24,
+    "other_pond_matching_at_one_or_more_hours": 42,
+    "other_pond_matching_hours": 42,
+    "shared_water": 8,
+    "within_sale_pairs": 172
+  },
+  "protocol": "DOM replay with co-occupant controls. Counts are rejected views except n and reset_ok.",
   "rejected": {
     "clean": {
       "combined": 0,
@@ -46,7 +71,9 @@
       "row_and_mass": 0,
       "semantic": 0,
       "sql_full": 0,
-      "svg_redraw": 0
+      "svg_redraw": 0,
+      "trace": 0,
+      "water_only": 0
     },
     "date": {
       "combined": 56,
@@ -55,7 +82,20 @@
       "row_and_mass": 0,
       "semantic": 56,
       "sql_full": 56,
-      "svg_redraw": 56
+      "svg_redraw": 56,
+      "trace": 0,
+      "water_only": 56
+    },
+    "harvest": {
+      "combined": 16,
+      "n": 16,
+      "reset_ok": 16,
+      "row_and_mass": 0,
+      "semantic": 0,
+      "sql_full": 16,
+      "svg_redraw": 0,
+      "trace": 16,
+      "water_only": 0
     },
     "panel": {
       "combined": 104,
@@ -64,7 +104,9 @@
       "row_and_mass": 0,
       "semantic": 104,
       "sql_full": 104,
-      "svg_redraw": 104
+      "svg_redraw": 104,
+      "trace": 0,
+      "water_only": 104
     },
     "reference": {
       "combined": 48,
@@ -73,7 +115,19 @@
       "row_and_mass": 0,
       "semantic": 48,
       "sql_full": 48,
-      "svg_redraw": 0
+      "svg_redraw": 0,
+      "trace": 0,
+      "water_only": 48
+    },
+    "shared": {
+      "combined": 0,
+      "n": 16,
+      "row_and_mass": 0,
+      "semantic": 0,
+      "sql_full": 0,
+      "svg_redraw": 0,
+      "trace": 0,
+      "water_only": 0
     },
     "svg": {
       "combined": 104,
@@ -82,9 +136,17 @@
       "row_and_mass": 0,
       "semantic": 0,
       "sql_full": 104,
-      "svg_redraw": 104
+      "svg_redraw": 104,
+      "trace": 0,
+      "water_only": 104
     }
   },
   "snapshot": "a4d78be79a83ac2516ac2742a17222589940c85e3dd9190134c3e0ff799b4524",
-  "views": 368
+  "sql_comparisons_per_cursor": [
+    "record",
+    "geometry",
+    "trace",
+    "combined"
+  ],
+  "views": 400
 }

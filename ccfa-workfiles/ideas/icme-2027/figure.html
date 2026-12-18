@@ -42,7 +42,7 @@ input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-temp
 <div class="between"><h2 id="title"></h2><button id="flip"></button></div>
 <div class="route" id="trace"></div><div id="parts"></div>
 <div id="msg" role="status"></div>
-<div class="row"><small>受控演示 · 只改变一处证据</small><div><button id="lineOnly">只换图线</button> <button id="refOnly">只换同值出处</button> <button id="restore">复原</button></div></div>
+<div class="row"><small>受控演示 · 只改变一处证据</small><div><button id="harvestOnly">只换同塘起捕号</button> <button id="lineOnly">只换图线</button> <button id="refOnly">只换同值出处</button> <button id="restore">复原</button></div></div>
 <div class="chart">
 <div class="between"><strong id="legend"></strong><div id="value"></div></div>
 <svg viewBox="0 0 680 170" role="img" aria-label="起捕当日零点至十三点的逐小时溶氧记录" id="plot"></svg>
@@ -115,8 +115,19 @@ function renderReading(){
   const other=match(g,active);
   byId('lineOnly').disabled=!other;
   byId('refOnly').disabled=!equalReading();
+  byId('harvestOnly').disabled=!neighbour();
   diagnose();
 }
+function neighbour(){
+  const groups=data.sales[menu.value].groups, a=groups[active];
+  return Object.values(groups).find(b=>b.pond===a.pond && b.at===a.at && b.harvest!==a.harvest);
+}
+byId('harvestOnly').onclick=()=>{
+  const other=neighbour();if(!other)return;
+  swapped=false;render();
+  byId('trace').querySelectorAll('b')[1].textContent=other.harvest;
+  diagnose();
+};
 function equalReading(){
   const g=data.sales[menu.value].groups,a=g[active],day=a.at.slice(0,10), target=data.water[day+a.pond];
   for(const b of Object.values(g)){
@@ -164,7 +175,9 @@ function inspectView(sale,c,i){
     return close((x-38)/47.5,j) && close(5+(140-y)/36,+p[1]) &&
       close(+dots[j].getAttribute('cx'),x) && close(+dots[j].getAttribute('cy'),y);
   });
-  return {linked,recorded,geometry,full:recorded && geometry};
+  const ids=Array.from(byId('trace').querySelectorAll('b'),b=>b.textContent);
+  const path=ids.length===4 && [sale,a.harvest,c,a.stay].every((id,j)=>ids[j]===id);
+  return {linked,recorded,geometry,path,full:path && recorded && geometry};
 }
 function diagnose(){
   const r=inspectView(menu.value,active,+slider.value);
@@ -172,8 +185,9 @@ function diagnose(){
   byId('msg').className=r.full?'':'warn';
   byId('msg').textContent=r.full?
     '当前出处、图线和时段相符。'+active+' 在 '+a.pond+' 养殖，本次起捕时间为 '+a.at.replace('T',' ')+'。':
-    !r.recorded && !r.geometry?'发现跨塘错配。曲线与出处均不属于当前鱼群所在的塘。核算总重无法发现这项错误。':
-    !r.recorded?'读数与图线吻合，但当前引用的观测不属于该鱼群的塘口和时刻。请核对原始记录。':
+    !r.path?'履历编号与所选份额不符。请核对起捕批次和在塘登记。':
+    !r.recorded && !r.geometry?'曲线和观测记录均与预期不符。请核对塘口及起捕日期。':
+    !r.recorded?'图线吻合，观测记录与预期不符。请核对时刻和出处。':
     '引用的观测行正确，图线却与该塘的起捕日记录不一致。';
 }
 render();
