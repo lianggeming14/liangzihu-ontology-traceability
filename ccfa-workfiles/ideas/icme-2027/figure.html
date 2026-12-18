@@ -8,7 +8,7 @@ main{max-width:1180px;margin:auto;padding:24px}h1,h2,p{margin:0}h1{font-size:cla
 header,.bar,.between,.row,.tags{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{margin-bottom:20px}.eyebrow{font-size:12px;color:#20736b;font-weight:700;letter-spacing:1.5px}
 .muted,small,footer{color:#506a68;font-size:13px}select,button,input{font:inherit;color:inherit;cursor:pointer}button,select{border:1px solid #ccd8d2;border-radius:8px;background:white;padding:8px 12px}
-button:hover{border-color:#00836f}button:focus-visible,select:focus-visible{outline:3px solid #d69a33}
+button:hover{border-color:#00836f}.row button{font-size:13px;padding:5px 8px}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #d69a33}
 .bar{background:#103f40;color:white;border-radius:13px;padding:16px 22px;margin-bottom:16px}
 .bar select{color:#113b39;font-weight:600;padding:7px}.bar small{color:#c7ddd7}.bar b{font-size:21px;margin-left:7px}
 .grid{display:grid;grid-template-columns:316px 1fr;gap:16px}
@@ -42,6 +42,7 @@ input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-temp
 <div class="between"><h2 id="title"></h2><button id="flip"></button></div>
 <div class="route" id="trace"></div><div id="parts"></div>
 <div id="msg" role="status"></div>
+<div class="row"><small>受控演示 · 只改变一处证据</small><div><button id="lineOnly">只换图线</button> <button id="refOnly">只换同值出处</button> <button id="restore">复原</button></div></div>
 <div class="chart">
 <div class="between"><strong id="legend"></strong><div id="value"></div></div>
 <svg viewBox="0 0 680 170" role="img" aria-label="起捕当日零点至十三点的逐小时溶氧记录" id="plot"></svg>
@@ -101,10 +102,8 @@ function renderReading(){
   const g=data.sales[menu.value].groups, a=g[active], input=swapped?match(g,active):active;
   const pond=g[input].pond, day=a.at.slice(0,10), points=data.water[day+pond];
   const i=+slider.value, hour=String(i).padStart(2,'0')+':00', [id,val,row]=points[i];
-  const ok=pond===a.pond && day>=a.start && day<=a.end && day+'T'+hour<a.at;
+  const ok=pond===a.pond;
   const color=ok?'#087768':'#bd5524';
-  byId('msg').className=ok?'':'warn';
-  byId('msg').textContent=ok?'塘口和时段相符。'+active+' 在 '+a.pond+' 养殖，本次起捕时间为 '+day+' 14:00。':'发现跨塘错配。该记录来自 '+pond+'，而 '+active+' 当时在 '+a.pond+'。两群鱼的销售份额相等，核算总重无法发现这项错误。';
   byId('legend').textContent=pond+' 塘　·　'+day+'　溶氧';
   byId('value').style.color=color;
   byId('value').textContent=hour+'　'+Number(val).toFixed(2)+' mg/L';
@@ -113,6 +112,69 @@ function renderReading(){
   const dots=points.map((p,j)=>'<circle cx="'+x(j)+'" cy="'+y(p[1])+'" r="'+(j===i?6:3.2)+'" fill="'+color+'" stroke="white"/>'+(j%2===0||j===13?'<text x="'+x(j)+'" y="162" text-anchor="middle">'+String(j).padStart(2,'0')+'</text>':'')).join('');
   byId('plot').innerHTML=lines+'<path d="M'+x(i)+' 12V142" stroke="'+color+'" stroke-dasharray="4 3"/><polyline points="'+points.map((p,j)=>x(j)+','+y(p[1])).join(' ')+'" stroke="'+color+'" stroke-width="2.6" fill="none"/>'+dots;
   byId('record').innerHTML='<div>观测编号　<b>'+id+'</b></div><div>water_observations.csv　第 '+row+' 条</div><small>在塘登记　'+a.start+' 至 '+a.end+'</small><small>本次起捕　'+day+' 14:00</small>';
+  const other=match(g,active);
+  byId('lineOnly').disabled=!other;
+  byId('refOnly').disabled=!equalReading();
+  diagnose();
+}
+function equalReading(){
+  const g=data.sales[menu.value].groups,a=g[active],day=a.at.slice(0,10), target=data.water[day+a.pond];
+  for(const b of Object.values(g)){
+    if(a.pond===b.pond || +a.kg!==+b.kg || b.at!==a.at)continue;
+    const source=data.water[day+b.pond];
+    const hour=source.findIndex((p,i)=>+p[1]===+target[i][1]);
+    if(hour>=0)return {hour,ref:source[hour]};
+  }
+}
+byId('lineOnly').onclick=()=>{
+  swapped=true;renderReading();
+  const curve=byId('plot').innerHTML;
+  swapped=false;render();
+  byId('plot').innerHTML=curve;diagnose();
+};
+byId('refOnly').onclick=()=>{
+  const equal=equalReading(); if(!equal)return;
+  swapped=false;slider.value=equal.hour;render();
+  byId('record').querySelector('b').textContent=equal.ref[0];
+  byId('record').children[1].textContent='water_observations.csv　第 '+equal.ref[2]+' 条';
+  diagnose();
+};
+byId('restore').onclick=()=>choose(active);
+// Read the rendered view, without using the injector, alert text, or CSS colors.
+function inspectView(sale,c,i){
+  const s=data.sales[sale], a=s.groups[c], d=a.at.slice(0,10);
+  const series=data.water[d+a.pond], ref=series[i], record=byId('record');
+  const id=record.querySelector('b')?.textContent;
+  const row=Number(record.children[1]?.textContent.match(/第 (\d+) 条/)?.[1]);
+  const num=Number(byId('value').textContent.match(/([\d.]+) mg\/L/)?.[1]);
+  const valHour=byId('value').textContent.slice(0,5);
+  const mass=Object.values(s.groups).flatMap(x=>x.parts).reduce((u,p)=>u+Math.round(+p[3]*1000),0);
+  const linked=Object.values(data.water).some(points=>points.some(p=>
+    p[0]===id && p[2]===row && +p[1]===num)) && mass===Math.round(+s.kg*1000);
+  const recorded=linked && ref[0]===id && ref[2]===row && +ref[1]===num &&
+    valHour===String(i).padStart(2,'0')+':00' && d+'T'+valHour<a.at &&
+    d>=a.start && d<=a.end && byId('legend').textContent.startsWith(a.pond+' 塘　·　'+d+'　') &&
+    byId('batch').textContent===data.batch &&
+    byId('list').querySelector('[aria-pressed="true"]')?.dataset.group===c && menu.value===sale;
+  const mark=byId('plot').querySelector('polyline')?.points;
+  const dots=byId('plot').querySelectorAll('circle');
+  const close=(p,q)=>Math.abs(p-q)<0.0001;
+  const geometry=mark?.length===14 && dots.length===14 && series.every((p,j)=>{
+    const point=mark.getItem(j), x=point.x, y=point.y;
+    return close((x-38)/47.5,j) && close(5+(140-y)/36,+p[1]) &&
+      close(+dots[j].getAttribute('cx'),x) && close(+dots[j].getAttribute('cy'),y);
+  });
+  return {linked,recorded,geometry,full:recorded && geometry};
+}
+function diagnose(){
+  const r=inspectView(menu.value,active,+slider.value);
+  const a=data.sales[menu.value].groups[active];
+  byId('msg').className=r.full?'':'warn';
+  byId('msg').textContent=r.full?
+    '当前出处、图线和时段相符。'+active+' 在 '+a.pond+' 养殖，本次起捕时间为 '+a.at.replace('T',' ')+'。':
+    !r.recorded && !r.geometry?'发现跨塘错配。曲线与出处均不属于当前鱼群所在的塘。核算总重无法发现这项错误。':
+    !r.recorded?'读数与图线吻合，但当前引用的观测不属于该鱼群的塘口和时刻。请核对原始记录。':
+    '引用的观测行正确，图线却与该塘的起捕日记录不一致。';
 }
 render();
 </script></body></html>

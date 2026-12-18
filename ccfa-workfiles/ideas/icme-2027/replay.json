@@ -1,0 +1,90 @@
+{
+  "affected_sale_cohorts": 46,
+  "controls": [
+    [
+      "flip",
+      "warn",
+      "O3_257_06"
+    ],
+    [
+      "restore",
+      "",
+      "O2_257_06"
+    ],
+    [
+      "lineOnly",
+      "warn",
+      "O2_257_06"
+    ],
+    [
+      "restore",
+      "",
+      "O2_257_06"
+    ],
+    [
+      "refOnly",
+      "warn",
+      "O3_257_08"
+    ],
+    [
+      "restore",
+      "",
+      "O2_257_08"
+    ]
+  ],
+  "cursor_positions": 5152,
+  "days": 2,
+  "distinct_equal_value_pair_hours": 6,
+  "distinct_pond_days": 12,
+  "distinct_pond_pair_days": 17,
+  "figure_sha256": "e456ef5d515d4b9aec86b9e5883d4498170d3fb07eef194651a43f6f412b2de3",
+  "protocol": "DOM replay of source-preserving perturbations. Counts are rejections.",
+  "rejected": {
+    "clean": {
+      "combined": 0,
+      "n": 56,
+      "row_and_mass": 0,
+      "semantic": 0,
+      "sql_full": 0,
+      "svg_redraw": 0
+    },
+    "date": {
+      "combined": 56,
+      "n": 56,
+      "reset_ok": 56,
+      "row_and_mass": 0,
+      "semantic": 56,
+      "sql_full": 56,
+      "svg_redraw": 56
+    },
+    "panel": {
+      "combined": 104,
+      "n": 104,
+      "reset_ok": 104,
+      "row_and_mass": 0,
+      "semantic": 104,
+      "sql_full": 104,
+      "svg_redraw": 104
+    },
+    "reference": {
+      "combined": 48,
+      "n": 48,
+      "reset_ok": 48,
+      "row_and_mass": 0,
+      "semantic": 48,
+      "sql_full": 48,
+      "svg_redraw": 0
+    },
+    "svg": {
+      "combined": 104,
+      "n": 104,
+      "reset_ok": 104,
+      "row_and_mass": 0,
+      "semantic": 0,
+      "sql_full": 104,
+      "svg_redraw": 104
+    }
+  },
+  "snapshot": "a4d78be79a83ac2516ac2742a17222589940c85e3dd9190134c3e0ff799b4524",
+  "views": 368
+}
