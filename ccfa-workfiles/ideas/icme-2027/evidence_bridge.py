@@ -290,6 +290,23 @@ def verify_live(rows):
     print(f"Local GET check passed for {len(seen)} distinct objects and {len(links)} routes")
 
 
+def check_run_groups(rows):
+    """Audit archive counts at call and run level against the recorded P05 outage."""
+    require(len({(row["case"], row["seed"]) for row in rows}) == len(rows) == 230,
+            "Expected one run per task and seed")
+    groups = Counter()
+    for row in rows:
+        links = [c for c in row["tool_trace"] if target(RELEASE, c)]
+        failed = sum(c["name"] == "related" and c["result"]["ref"] == "ponds:P05"
+                     for c in links)
+        groups[failed, len(links) > failed] += 1
+    require(groups == {(0, False): 51, (0, True): 161, (1, False): 10,
+                       (1, True): 7, (2, True): 1}, "Recheck P05 run groups")
+    print("P05 relationship returns per run, other linked destinations present, runs:")
+    for (count, other), n in sorted(groups.items()):
+        print(count, other, n)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", type=Path, default=ARCHIVE)
@@ -297,6 +314,7 @@ def main():
     parser.add_argument("--verify-live", action="store_true", help="Check the pinned localhost release via GET")
     args = parser.parse_args()
     rows, controls = load(args.evidence)
+    check_run_groups(rows)
     page = render(rows, controls).encode("utf-8")
     calls = [call for row in rows for call in row["tool_trace"]]
     linked = [c for c in calls if target(RELEASE, c)]

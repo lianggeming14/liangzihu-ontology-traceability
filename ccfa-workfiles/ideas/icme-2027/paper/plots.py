@@ -1,4 +1,4 @@
-"""Rebuild the two paper plots with Python, NumPy and Matplotlib."""
+"""Rebuild the paper plots and the separate CAD example with Matplotlib."""
 import gzip
 import json
 import os
@@ -95,6 +95,39 @@ def water():
     save(fig, "water.pdf")
 
 
+def entry():
+    """Plot the hourly pond readings and the two occupancy strips in Fig. 2."""
+    data = json.loads((HERE.parent / "entry_days.json").read_bytes())
+    d, = [r for r in data["days"] if (r["pond"], r["day"]) == ("P03", "2025-06-15")]
+    stays = {s["cohort"]: s["hours"] for s in d["stays"]}
+    xs = range(24)
+    assert stays["C06"] == list(xs) and stays["C14"] == list(range(11, 24))
+    fig = plt.figure(figsize=(1.88, 1.11))
+    ax = fig.add_axes([.193, .50, .74, .31])
+    ax.text(0, 1.18, "Pond oxygen (mg/L)", transform=ax.transAxes, fontsize=8)
+    ax.set_xlim(-.5, 23.5)
+    ax.set_ylim(min(d["oxygen"])-.2, max(d["oxygen"])+.2)
+    ticks = [int(np.ceil(min(d["oxygen"]))), int(np.floor(max(d["oxygen"])))]
+    ax.set_yticks(sorted(set(ticks)))
+    ax.tick_params(axis="y", length=2, pad=1.8, labelsize=7.6)
+    ax.set_xticks([])
+    ax.plot(xs, d["oxygen"], color=INK, lw=1.05)
+    ax.axvline(11, color=RUST, lw=.8, ls=(0, (2, 1.5)))
+    ax.scatter([11], [d["oxygen"][11]], color=RUST, s=9, zorder=4)
+    hours = fig.add_axes([.193, .15, .74, .29])
+    hours.set(xlim=(-.5, 23.5), ylim=(0, 2), yticks=[1.5,.5], xticks=[0, 11, 23])
+    hours.set_yticklabels(["C06", "C14"])
+    hours.set_xticklabels(["00", "11", "23"])
+    hours.tick_params(length=0, pad=1.5, labelsize=7.8)
+    for side in hours.spines.values():
+        side.set_visible(False)
+    for j,name in enumerate(["C14", "C06"]):
+        for h in xs:
+            hours.add_patch(Rectangle((h-.417,j+.14),.834,.72,
+                                      fc=GREEN if h in stays[name] else GRID, ec="none"))
+    save(fig, "entry.pdf")
+
+
 def spatial():
     data = json.loads((PLATFORM / "datasets/cad-gis/map.json").read_text(encoding="utf-8"))
     by_id = {f["iri"]: f for f in data["features"]}
@@ -173,4 +206,5 @@ def spatial():
 
 if __name__ == "__main__":
     water()
+    entry()
     spatial()

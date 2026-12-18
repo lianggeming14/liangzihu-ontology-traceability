@@ -59,7 +59,10 @@ def pdf_checks(filename, pages):
             require(abstract==source and 100<=len(source.split())<=150,'Source/PDF abstract mismatch')
             require(re.findall(r'\\cite\{(\w+)\}',tex)==re.findall(r'\\bibitem\{(\w+)\}',tex),
                     'Check citation order and unique references in this manuscript')
-            require('supplemental video' in text and 'supplemental note' in text,'Supplement references')
+            # A line number can sit between the two halves of a hyphenated word.
+            body = re.sub(r'-\n(?:\d+\n)?(?=[a-z])', '', text)
+            body = ' '.join(re.sub(r'\n\d+\n', ' ', body).split())
+            require('supplemental video' in body and 'supplemental note' in body,'Supplement references')
             print('Abstract matches PDF and source, words',len(source.split()))
             return TITLE+'\n\n'+abstract+'\n'
 
@@ -112,7 +115,19 @@ def verify_note():
     require(result['directed_switches']==f(sum(catches.values()))==3080,'Switch count')
     for key,k in [('water',3),('water_with_footer',4)]:
         require(result['frozen'][key]['valid']==rows[6][1][k]*2,'Valid count')
-    print('Verified both note tables from the replay and the release report.')
+    date_count = sum(f(sum(groups[entry] for (date, _), groups in days.items() if date == catch))
+                     for catch in {d for d, _ in days} for entry in ('2025-01-10','2025-06-15'))
+    require(date_count==1128 and date_count-rows[6][1][4]*2==976, 'Date-only calculation')
+    counts=json.loads((ROOT/'entry_days.json').read_bytes())
+    view=json.loads((ROOT/'entry_checks.json').read_bytes())
+    audit=view['occupancy_strip']
+    require(view['sale_switch_recount_at_08']['dates_only']==976, 'Date-only count in replay')
+    require((audit['valid'],audit['invalid'],audit['clean_redraw_agreements'])==(16,8,24),
+            'Strip exchanges')
+    for key in ('valid','invalid','excess_hours','missing_hours'):
+        require(audit[key]==counts['counts'][key], 'Browser and register counts')
+    require(counts['sensitivity']['counts']['invalid']==8, 'Allocation time sensitivity')
+    print('Verified both note tables, date-only count and entry-day diagnostics.')
 
 
 def check_movie(tool):

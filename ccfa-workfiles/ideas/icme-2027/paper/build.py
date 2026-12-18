@@ -31,7 +31,7 @@ def build(args, note=False):
             (work / name).write_bytes(content)
         shutil.copyfile(HERE / ("note.tex" if note else "main.tex"), work / "main.tex")
         if not note:
-            for name in ("water.pdf", "spatial.pdf", "overview.png", "interface.png"):
+            for name in ("water.pdf", "entry.pdf", "overview.png", "interface.png"):
                 shutil.copyfile(HERE / name, work / name)
         # For local XeTeX builds, use the available system font in the scratch
         # directory. Elsewhere main.tex requests TeX Gyre Termes from TeX Live.
@@ -61,7 +61,7 @@ def build(args, note=False):
         if args.preview and not note:
             import fitz  # Optional PyMuPDF dependency for the paper-sized preview.
             with fitz.open(target) as pdf:
-                for n, mark in ((2, "Map candidates"), (3, "HAR000013")):
+                for n, mark in ((2, "P03 on June 15"), (3, "HAR000013")):
                     captions = [(page, block) for page in pdf for block in page.get_text("blocks")
                                 if block[4].startswith(f"Fig. {n}:")]
                     if len(captions) != 1:

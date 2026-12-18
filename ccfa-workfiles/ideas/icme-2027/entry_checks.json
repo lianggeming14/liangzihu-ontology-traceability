@@ -1,0 +1,20 @@
+{
+  "occupancy_strip": {
+    "clean_redraw_agreements": 24,
+    "excess_hours": 44,
+    "invalid": 8,
+    "missing_hours": 44,
+    "pond_day_misses": 8,
+    "strip_false_alarms": 0,
+    "strip_misses": 0,
+    "valid": 16
+  },
+  "sale_switch_recount_at_08": {
+    "both": 152,
+    "dates_only": 976,
+    "neither": 1888,
+    "same_harvest": 56,
+    "same_harvest_and_both": 56,
+    "water_only": 64
+  }
+}

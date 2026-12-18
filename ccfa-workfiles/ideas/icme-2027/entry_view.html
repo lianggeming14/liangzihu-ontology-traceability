@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entry days · From Sale to Pond</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(15px,4vw,50px) 18px;max-width:1010px;background:#f7f8f4;color:#173938;font:16px/1.5 system-ui,sans-serif}
+header,.top,.action{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #adbbb7;padding-bottom:15px;font:21px Georgia,serif}
+small,label{color:#45625f;font:600 12px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+h1{margin:27px 0 8px;font:normal clamp(29px,4vw,41px)/1.17 Georgia,serif}p{margin:8px 0 16px}
+form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:23px 0 17px}
+label{flex:1;min-width:150px}label:first-child{flex:1.8;min-width:215px}
+select,button{font:600 15px system-ui,sans-serif;background:white;border:1px solid #98aeaa;border-radius:5px;color:#17433d;cursor:pointer;padding:11px;min-height:46px}
+button:hover,select:hover{border-color:#0e7565}select{display:block;width:100%;margin-top:3px}
+article{background:white;border:1px solid #cbd9d5;padding:clamp(10px,2.4vw,28px);border-radius:7px}
+h2{font:normal 25px Georgia,serif;margin:0}svg{width:100%;display:block;min-width:580px}#scroll{overflow-x:auto}
+svg text{font:14px system-ui,sans-serif;fill:#42625f}
+#apply{color:white;background:#075e53;border-color:#075e53}#apply:hover{background:#0a7768}
+#status{background:#ebf6f2;border-left:4px solid #007561;padding:14px;margin:15px 0 0}
+#status.bad{background:#fff2e9;border-color:#b84117;color:#852d0b}
+#info{color:#405c58;font-size:14px;margin-top:17px;max-width:92ch}
+</style>
+<body>
+<header>From Sale to Pond <small>Simulated farm &nbsp; / &nbsp; Entry days</small></header>
+<h1>Which hours apply to this cohort?</h1>
+<p>The line covers the entire pond day. The green strip marks the hourly readings during the selected stay.</p>
+<form onsubmit="return false">
+<label>Pond and day<select id="day"></select></label>
+<label>Copy strip from<select id="source"></select></label>
+<label>Show cohort<select id="target"></select></label>
+<button id="swap" type="button">Reverse</button>
+</form>
+<article>
+<div class="top"><h2 id="headline"></h2><small id="stamp"></small></div>
+<div id="scroll"><svg id="view" viewBox="0 0 900 300" role="img" aria-label="Hourly pond oxygen in milligrams per litre and the hours assigned to the selected cohort"></svg></div>
+<div class="action"><button type="button" id="apply">Copy previous strip</button><button type="button" id="reset">Redraw selected stay</button></div>
+<div id="status" role="status"></div>
+</article>
+<p id="info">Try P02 on June 15. C03 was already in the pond when C13 entered at 11:00. Copy C03’s strip to C13, then reverse the switch. For a valid exchange try C03 and C04. All times use UTC+8. The entry time follows the occupancy register. A separate transfer allocation was recorded at 11:15.</p>
+<script type="application/json" id="inputs">[{"day":"2025-01-10","pond":"P01","oxygen":[7.4,7.25,7.02,6.62,6.73,6.81,7.01,6.97,7.05,7.37,7.66,8.21,8.11,8.29,8.52,8.38,8.8,8.48,8.64,8.26,7.93,7.79,7.42,7.39],"stays":[{"cohort":"C01","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C02","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-01-10","pond":"P02","oxygen":[7.42,7.1,7.1,6.94,6.58,6.55,6.65,7.0,7.16,7.2,7.75,7.86,8.24,8.46,8.4,8.5,8.57,8.76,8.33,8.31,8.31,7.64,7.62,7.21],"stays":[{"cohort":"C03","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C04","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-01-10","pond":"P03","oxygen":[7.28,6.86,6.86,6.7,6.59,6.59,6.91,7.11,7.01,7.26,7.79,7.99,7.91,8.48,8.38,8.6,8.48,8.51,8.34,8.1,8.19,7.67,7.85,7.35],"stays":[{"cohort":"C05","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C06","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-01-10","pond":"P04","oxygen":[7.21,6.81,7.01,6.77,6.61,6.77,6.83,7.0,7.19,7.31,7.72,7.87,8.21,8.47,8.62,8.57,8.49,8.68,8.49,8.16,8.12,7.97,7.67,7.2],"stays":[{"cohort":"C07","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C08","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-01-10","pond":"P05","oxygen":[7.26,6.93,7.01,6.68,6.75,6.68,6.87,7.05,7.1,7.45,7.46,7.86,8.53,8.23,8.5,8.69,8.62,8.74,8.42,8.46,8.18,8.01,7.42,7.18],"stays":[{"cohort":"C09","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C10","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-01-10","pond":"P06","oxygen":[7.17,6.86,6.84,6.7,7.02,6.51,6.66,6.92,7.12,7.45,7.5,7.77,8.25,8.41,8.44,8.51,8.67,8.52,8.48,8.14,8.14,8.09,7.47,7.29],"stays":[{"cohort":"C11","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C12","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-06-15","pond":"P02","oxygen":[5.91,5.98,5.58,5.17,5.39,5.63,5.62,5.76,5.93,6.02,6.57,6.62,6.7,7.14,7.3,7.29,7.44,7.59,7.28,7.14,7.04,7.02,6.36,6.24],"stays":[{"cohort":"C03","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C04","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C13","entered":"2025-06-15T11:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]},{"day":"2025-06-15","pond":"P03","oxygen":[6.02,5.81,5.6,5.7,5.6,5.6,5.69,5.79,6.04,6.23,6.24,6.57,6.93,7.13,7.38,7.72,7.49,7.21,7.57,7.24,6.94,6.73,6.53,6.6],"stays":[{"cohort":"C05","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C06","entered":"2025-01-10T10:00:00+08:00","left":"2025-11-20T14:00:00+08:00"},{"cohort":"C14","entered":"2025-06-15T11:00:00+08:00","left":"2025-11-20T14:00:00+08:00"}]}]</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const days=JSON.parse(el('inputs').textContent);
+const day=el('day'),source=el('source'),target=el('target');
+const current=()=>days[day.selectedIndex];
+const stay=id=>current().stays.find(s=>s.cohort===id);
+const hh=i=>String(i).padStart(2,'0');
+const x=i=>66+i*35;
+function band(s){
+  const start=Date.parse(s.entered),end=Date.parse(s.left);
+  return current().oxygen.map((_,i)=>{
+    const t=Date.parse(current().day+'T'+hh(i)+':00:00+08:00');
+    const fill=t>=start && t<end?'#007561':'#dfe6e3';
+    return '<rect x="'+(x(i)-15)+'" y="222" width="30" height="16" rx="2" fill="'+fill+'"/>';
+  }).join('');
+}
+function draw(){
+  const d=current(),s=stay(target.value);
+  el('headline').textContent=d.pond+'  ·  '+d.day+'  /  '+s.cohort;
+  el('stamp').textContent='Entered '+s.entered.slice(0,16).replace('T',' ');
+  const low=Math.floor(Math.min(...d.oxygen)),high=Math.ceil(Math.max(...d.oxygen));
+  const y=v=>193-147*(v-low)/(high-low);
+  let plot='<text x="50" y="18">Dissolved oxygen (mg/L)</text>';
+  for(let v=low;v<=high;v++)plot+='<text x="25" y="'+(y(v)+5)+'">'+v+'</text><path stroke="#dbe5e3" d="M50 '+y(v)+'h838"/>';
+  plot+='<polyline stroke="#113e52" stroke-width="2.4" fill="none" points="'+d.oxygen.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  d.oxygen.forEach((v,i)=>{
+    plot+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="white" stroke="#113e52" stroke-width="2"><title>'+hh(i)+':00  '+v.toFixed(2)+' mg/L</title></circle>';
+    plot+='<text x="'+x(i)+'" y="259" text-anchor="middle">'+hh(i)+'</text>';
+  });
+  el('view').innerHTML=plot+'<text x="468" y="288" text-anchor="middle">Local hour</text><g id="strip">'+band(s)+'</g>';
+  return inspect();
+}
+function inspect(){
+  const d=current(),s=stay(target.value);
+  const pondDay=el('headline').textContent.startsWith(d.pond+'  ·  '+d.day+'  /  ');
+  const colors=[...el('strip').children].map(node=>node.getAttribute('fill'));
+  const hours=[],extra=[],missing=[];
+  d.oxygen.forEach((_,i)=>{
+    const instant=d.day+'T'+hh(i)+':00:00+08:00';
+    const expected=s.entered<=instant && instant<s.left;
+    const active=colors[i]==='#007561';
+    if(active)hours.push(i);
+    if(active && !expected)extra.push(i);
+    if(!active && expected)missing.push(i);
+  });
+  const valid=pondDay && colors.length===24 && !missing.length && !extra.length;
+  const msg=el('status');
+  msg.className=valid?'':'bad';
+  const diff=extra.length?extra:missing;
+  msg.textContent=valid?'Match. The strip marks all '+hours.length+' eligible hours for '+s.cohort+'.':
+    diff.length+' hours '+(extra.length?'incorrectly included':'missing')+' for '+s.cohort+' ('+hh(diff[0])+':00 to '+hh(diff.at(-1))+':00). The pond curve still applies.';
+  return {pondDay,valid,hours,extra,missing};
+}
+function copy(){
+  const prior=band(stay(source.value));
+  draw();
+  el('strip').innerHTML=prior;
+  return inspect();
+}
+function options(select,keys,selected){
+  select.replaceChildren(...keys.map(k=>new Option(k,k)));
+  select.value=keys.includes(selected)?selected:keys[0];
+}
+function chooseSource(){
+  options(target,current().stays.map(s=>s.cohort).filter(k=>k!==source.value),target.value);
+  draw();
+}
+function chooseDay(){
+  const picks=current().stays.map(s=>s.cohort);
+  options(source,picks,picks[0]);
+  options(target,picks.slice(1),picks.at(-1));
+  draw();
+}
+options(day,days.map(d=>d.pond+'  /  '+d.day),'P02  /  2025-06-15');
+day.onchange=chooseDay;source.onchange=chooseSource;target.onchange=draw;
+el('apply').onclick=copy;el('reset').onclick=draw;
+el('swap').onclick=()=>{
+  const prev=source.value;
+  source.value=target.value;chooseSource();target.value=prev;draw();
+};
+chooseDay();
+</script>
+</body>
+</html>
