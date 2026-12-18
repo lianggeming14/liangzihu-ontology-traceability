@@ -26,6 +26,8 @@ button:hover{border-color:#00836f}.row button{font-size:13px;padding:5px 8px}but
 svg{display:block;width:100%;overflow:visible}svg text{font:13px "Segoe UI",sans-serif;fill:#536f69}
 input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 #record{overflow-wrap:anywhere}footer{margin:14px 1px;overflow-wrap:anywhere}details{margin-top:8px}summary{cursor:pointer}
+#handoff{color:#274e50;font-size:14px;margin:14px 0 0;border-top:1px solid #dce5de;padding-top:10px}
+#handoff summary{font-weight:600}#handoff a{color:#006960;margin-left:18px}#handoff p{margin-top:5px}
 @media(max-width:825px){main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:14px}#list{grid-template-columns:1fr 1fr}.group{font-size:13px;gap:3px;grid-template-columns:auto auto 1fr;padding:8px 5px}.bar{padding:12px;gap:8px}.bar b{font-size:17px}.route{display:grid;grid-template-columns:1fr 1fr}.route i{display:none}.facts{grid-template-columns:1fr}}
 </style></head>
 <body><main>
@@ -50,6 +52,11 @@ input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-temp
 <input id="hour" type="range" min="0" max="13" value="6" step="1">
 </div>
 <div class="facts" id="record"></div>
+<details id="handoff"><summary>Inspect the selected pond  <span id="selectedPond"></span></summary>
+<p class="muted">These links use the original allocation and require a local ontology service on port 8792. A failed tab does not imply an empty relation set.</p>
+<p>Before import<a>Source</a><a>Relations</a></p>
+<p>After import<a>Source</a><a>Relations</a></p>
+</details>
 </section></div>
 <footer>Simulated 2025 ledger. The test changes the view, leaving the source data intact.
 <details><summary>Data scope</summary>Each water record describes a pond. The display covers 00:00 to 13:00 on the day of a 14:00 harvest. Row numbers exclude the header. This local replay uses deterministic rules. No model or live service is required.<br>Batch SHA-256 <span id="batch"></span></details></footer></main>
@@ -60,6 +67,28 @@ const byId=id=>document.getElementById(id);
 const data=JSON.parse(byId('evidence').textContent);
 const menu=byId('sale'), slider=byId('hour'), swap=byId('flip');
 byId('batch').textContent=data.batch;
+// Verified against the ledger's typed pond edges and both pinned releases.
+const pondIds={
+  P01:'ee6e5f9d-6db5-5bcb-927b-c21679eb8308',
+  P02:'cd37e07e-d5ce-55a8-9c9c-4aaedbdbfb3f',
+  P03:'912d9cba-d84b-5a7d-b7e6-e317d77fb0e1',
+  P04:'daf7641e-323f-5588-9d54-8bce7ecb6645',
+  P05:'ead1e2d7-d274-5927-9b8e-355d1c1c67ac',
+  P06:'78d37cd0-8ed1-55e3-8ba0-e38b9597a623'
+};
+function bindPond(pond){
+  const scope='urn:lzo:csv-batch:v1:'+data.batch;
+  const pins=['16c6ce16-e28c-5e9c-a766-874fca309c5f','df7c844e-00b9-50bb-b0f1-5427ae7d6f3e'];
+  byId('selectedPond').textContent=pond;
+  byId('handoff').querySelectorAll('a').forEach((a,i)=>{
+    a.removeAttribute('href');
+    if(!Object.hasOwn(pondIds,pond))return;
+    const route=new URLSearchParams({view:'instance',iri:scope+':instance:'+pondIds[pond],
+      class:scope+':class:ponds',tab:i%2?'relations':'evidence'});
+    a.href='http://127.0.0.1:8792/ontology/?release_id='+pins[i>>1]+'#'+route;
+    a.target='_blank';a.rel='noopener noreferrer';
+  });
+}
 let active='C13', swapped=false;
 for(const [id,s] of Object.entries(data.sales)){
   menu.add(new Option(id+'  ·  '+s.fish+'  ·  '+s.date,id));
@@ -76,6 +105,7 @@ swap.onclick=()=>{swapped=!swapped;render()};
 slider.oninput=renderReading;
 function render(){
   const s=data.sales[menu.value], g=s.groups, a=g[active], same=match(g,active);
+  bindPond(a.pond);
   byId('total').innerHTML='<small>Net weight</small><b>'+Number(s.kg).toFixed(3)+' kg</b>';
   byId('counts').textContent=new Set(Object.values(g).map(r=>r.pond)).size+' ponds  /  '+Object.keys(g).length+' cohorts  /  '+Object.values(g).flatMap(r=>r.parts).length+' allocations';
   const list=byId('list');
@@ -155,15 +185,15 @@ function inspectView(sale,c,i){
   const s=data.sales[sale], a=s.groups[c], d=a.at.slice(0,10);
   const series=data.water[d+a.pond], ref=series[i], record=byId('record');
   const id=record.querySelector('b')?.textContent;
-  const row=Number(record.children[1]?.textContent.match(/row (\d+)/)?.[1]);
-  const num=Number(byId('value').textContent.match(/([\d.]+) mg\/L/)?.[1]);
-  const valHour=byId('value').textContent.slice(0,5);
+  const row=Number(record.children[1]?.textContent.match(/^water_observations\.csv  row (\d+)$/)?.[1]);
+  const reading=byId('value').textContent.match(/^(\d{2}:00)  (\d+\.\d{2}) mg\/L$/);
+  const num=Number(reading?.[2]), valHour=reading?.[1];
   const mass=Object.values(s.groups).flatMap(x=>x.parts).reduce((u,p)=>u+Math.round(+p[3]*1000),0);
   const linked=Object.values(data.water).some(points=>points.some(p=>
     p[0]===id && p[2]===row && +p[1]===num)) && mass===Math.round(+s.kg*1000);
   const recorded=linked && ref[0]===id && ref[2]===row && +ref[1]===num &&
     valHour===String(i).padStart(2,'0')+':00' && d+'T'+valHour<a.at &&
-    d>=a.start && d<=a.end && byId('legend').textContent.startsWith(a.pond+'  /  '+d+'  ') &&
+    d>=a.start && d<=a.end && byId('legend').textContent===a.pond+'  /  '+d+'  Dissolved oxygen' &&
     byId('batch').textContent===data.batch &&
     byId('list').querySelector('[aria-pressed="true"]')?.dataset.group===c && menu.value===sale;
   const mark=byId('plot').querySelector('polyline')?.points;
@@ -187,12 +217,12 @@ function diagnose(){
     !r.path?'Trace mismatch. Check the harvest and occupancy identifiers for this share.':
     !r.recorded && !r.geometry?'Chart and record mismatch. Check the pond and harvest date.':
     !r.recorded?'The curve matches. Check the observation time and source row.':
-    'Correct citation, wrong curve. The plotted series belongs to another pond.';
+    'The citation matches. Check the plotted line and its markers.';
 }
 render();
 if(location.hash==='#example'){
   const css=document.createElement('style');
-  css.textContent='\n@media(min-width:900px){\n  header,footer{display:none} main{padding:14px;max-width:1090px}\n  .panel{padding:14px}.bar{margin-bottom:12px;padding:9px 17px}\n  .group{padding:8px 10px}.grid{grid-template-columns:270px 1fr;gap:12px}\n  .row button,small,.muted,#parts,.tip,#msg{font-size:15px}\n  .chart{margin-top:9px;padding-top:8px}\n  #msg{margin:8px 0}.route{margin-top:8px}\n  .route div{padding:7px 10px}.tip{margin-top:10px}\n  .group,.bar,.route b,#record{font-size:16px}\n  body{line-height:1.32}\n}\n';
+  css.textContent='\n@media(min-width:900px){\n  header,footer,#handoff{display:none} main{padding:14px;max-width:1090px}\n  .panel{padding:14px}.bar{margin-bottom:12px;padding:9px 17px}\n  .group{padding:8px 10px}.grid{grid-template-columns:270px 1fr;gap:12px}\n  .row button,small,.muted,#parts,.tip,#msg{font-size:15px}\n  .chart{margin-top:9px;padding-top:8px}\n  #msg{margin:8px 0}.route{margin-top:8px}\n  .route div{padding:7px 10px}.tip{margin-top:10px}\n  .group,.bar,.route b,#record{font-size:16px}\n  body{line-height:1.32}\n}\n';
   document.head.appendChild(css);
   byId('refOnly').click();
 }

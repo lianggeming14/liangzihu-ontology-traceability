@@ -1,6 +1,6 @@
 # 同塘不同群：水产养殖智能体如何判断一条证据属于哪批鱼？
 
-> **第二轮修订**　[六页英文论文](paper/from-sale-to-pond.pdf) · [新版图 3](paper/figure3.png) · [模拟审稿与修订记录](paper/ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [复现实验与验证边界](paper/README.md) · [中文回放](figure.html) · [英文回放](paper/demo.html) · [智能体证据页](evidence.html)。下文为选题阶段的研究计划，实验状态以复现说明为准。
+> **第三轮修订**　[六页英文三稿](paper/from-sale-to-pond.pdf) · [图 2 系统总览](paper/figure2.png) · [图 3 归属核验](paper/figure3.png) · [模拟评审与修订记录](paper/ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [复现实验与验证边界](paper/README.md) · [中文回放](figure.html) · [英文回放](paper/demo.html) · [智能体证据页](evidence.html)。下文是选题阶段的研究计划，已完成的工作以论文及复现说明为准。
 
 > **当前推荐以整套系统为论文主线。** 阅读[从销售单回到鱼塘：系统论文方案与 Auto-Slides 对照](SYSTEM.md)，或下载[交互图 1](figure.html)后用浏览器打开。下面保留同塘投喂和分塘案例，作为系统论文的专项分析。
 

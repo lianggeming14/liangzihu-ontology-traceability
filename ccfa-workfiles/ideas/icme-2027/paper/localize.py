@@ -11,6 +11,11 @@ HERE = Path(__file__).resolve().parent
 PAGE = HERE / "demo.html"
 
 LABELS = [
+    ("核查所选份额的塘口", "Inspect the selected pond"),
+    ("打开固定版本的本体浏览器，需本机 8792 服务。下列链接以原始分配为准。关系页加载失败不表示没有关系。",
+     "These links use the original allocation and require a local ontology service on port 8792. A failed tab does not imply an empty relation set."),
+    ("交易导入前", "Before import"), ("交易导入后", "After import"),
+    ("来源页", "Source"), ("关系页", "Relations"),
     ("zh-CN", "en"),
     ("从销售单回到鱼塘 · 论文交互图", "From Sale to Pond | Interactive replay"),
     ("FIG. 01　/　养殖履历回放　·　离线论文原型", "FROM SALE TO POND   /   SIMULATED FARM"),
@@ -44,11 +49,11 @@ TIPS = [
     "Trace mismatch. Check the harvest and occupancy identifiers for this share.",
     "Chart and record mismatch. Check the pond and harvest date.",
     "The curve matches. Check the observation time and source row.",
-    "Correct citation, wrong curve. The plotted series belongs to another pond.",
+    "The citation matches. Check the plotted line and its markers.",
 ]
 COMPACT = """
 @media(min-width:900px){
-  header,footer{display:none} main{padding:14px;max-width:1090px}
+  header,footer,#handoff{display:none} main{padding:14px;max-width:1090px}
   .panel{padding:14px}.bar{margin-bottom:12px;padding:9px 17px}
   .group{padding:8px 10px}.grid{grid-template-columns:270px 1fr;gap:12px}
   .row button,small,.muted,#parts,.tip,#msg{font-size:15px}

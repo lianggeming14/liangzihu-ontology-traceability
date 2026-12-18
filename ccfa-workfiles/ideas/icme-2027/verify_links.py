@@ -17,6 +17,7 @@ import subprocess
 import tempfile
 import time
 from collections import Counter
+from contextlib import contextmanager
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -25,6 +26,7 @@ import websocket
 
 
 RELEASE = "df7c844e-00b9-50bb-b0f1-5427ae7d6f3e"
+PARENT = "16c6ce16-e28c-5e9c-a766-874fca309c5f"
 PIN = "release_id=" + RELEASE
 ORIGIN = "http://127.0.0.1:8792"
 BASE = ORIGIN + "/ontology/?" + PIN
@@ -73,22 +75,25 @@ def targets():
     return result
 
 
-def allowed(req):
+def allowed(req, release=RELEASE):
+    if release not in (PARENT, RELEASE):
+        return False
+    pin = "release_id=" + release
     url = req["url"]
     if req["method"] != "GET" or not url.startswith(ORIGIN + "/"):
         return False
-    if url.split("#")[0] == BASE:
+    if url.split("#")[0] == ORIGIN + "/ontology/?" + pin:
         return True
     parsed = urlsplit(url)
     if parsed.path in ASSETS:
         return not parsed.query
-    return (parsed.query == PIN and ".." not in parsed.path and
+    return (parsed.query == pin and ".." not in parsed.path and
             (parsed.path == "/api/ontology/status" or
              re.fullmatch(r"/ontology/data/[a-zA-Z0-9_./-]+\.json(?:\.gz)?", parsed.path)))
 
 
-def local_get(path):
-    check(allowed({"method": "GET", "url": ORIGIN + path}), "Unexpected local path")
+def local_get(path, release=RELEASE):
+    check(allowed({"method": "GET", "url": ORIGIN + path}, release), "Unexpected local path")
     client = http.client.HTTPConnection("127.0.0.1", 8792, timeout=10)
     try:
         client.request("GET", path)
@@ -139,8 +144,9 @@ def verify_boundary(browser, links):
 class Browser:
     """A single new Chrome target. Pause and vet page requests before sending."""
 
-    def __init__(self, ws, module=None):
+    def __init__(self, ws, module=None, release=RELEASE):
         self.ws = ws
+        self.release = release
         self.module = module
         self.seq = 0
         self.session = None
@@ -165,7 +171,7 @@ class Browser:
             msg = json.loads(self.ws.recv())
             if msg.get("method") == "Fetch.requestPaused":
                 p = msg["params"]
-                if not allowed(p["request"]):
+                if not allowed(p["request"], self.release):
                     self.send("Fetch.failRequest", requestId=p["requestId"], errorReason="BlockedByClient")
                     raise ValueError("Unapproved request blocked")
                 if self.module and p["request"]["url"] == ORIGIN + "/ontology/model.mjs":
@@ -191,12 +197,12 @@ class Browser:
             data = state.get("result", {}).get("value")
             if not data or data["url"] != url:
                 continue
-            if data["invalidPages"] and data["release"] == RELEASE and data["manifest"]:
+            if data["invalidPages"] and data["release"] == self.release and data["manifest"]:
                 print("Pinned page reported invalid relation pagination metadata")
                 return False
             if not data["ready"]:
                 continue
-            check(data["release"] == RELEASE and data["manifest"], "Release mismatch")
+            check(data["release"] == self.release and data["manifest"], "Release mismatch")
             check(data["iri"] == iri and data["tab"] == tab, "Object or tab mismatch")
             if tab != "map":
                 check(data["cls"] == cls, "Class mismatch")
@@ -229,17 +235,12 @@ DOM = r"""(() => {
 })()"""
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compatible", action="store_true", help="In-memory reader experiment only")
-    compatible = parser.parse_args().compatible
-    links = targets()
-    print("Isolated compatibility experiment" if compatible else "Original published browser", flush=True)
+@contextmanager
+def session(release=RELEASE, compatible=False):
+    check(release in (RELEASE, PARENT), "Unknown release")
     module = compatible_module() if compatible else None
     chrome = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe"
-    total = Counter(item[1] for item in links)
-    passed, objects = Counter(), set()
-    with tempfile.TemporaryDirectory(prefix="ontology-links-") as profile:
+    with tempfile.TemporaryDirectory(prefix="ontology-links-", ignore_cleanup_errors=True) as profile:
         proc = subprocess.Popen([
             str(chrome), "--headless=new", "--disable-background-networking", "--disable-gpu",
             "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-sync",
@@ -260,16 +261,7 @@ def main():
                   re.fullmatch("/devtools/browser/[0-9a-f-]{36}", path), "Invalid debugging endpoint")
             ws = websocket.create_connection(f"ws://127.0.0.1:{port}{path}", suppress_origin=True,
                                              timeout=15, http_no_proxy=["127.0.0.1"], redirect_limit=0)
-            browser = Browser(ws, module)
-            for index, entry in enumerate(links, 1):
-                if browser.visit(*entry):
-                    passed[entry[1]] += 1
-                    objects.add(entry[2])
-                    print(f"{index:02d}/18 {entry[1]} OK", flush=True)
-                else:
-                    print(f"{index:02d}/18 {entry[1]} FAIL", flush=True)
-            if compatible and passed == total:
-                verify_boundary(browser, links)
+            yield Browser(ws, module, release)
         finally:
             if ws:
                 ws.send(json.dumps({"id": 900000, "method": "Browser.close"}))
@@ -279,6 +271,26 @@ def main():
             except subprocess.TimeoutExpired:
                 proc.terminate()
                 proc.wait(timeout=5)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compatible", action="store_true", help="In-memory reader experiment only")
+    compatible = parser.parse_args().compatible
+    links = targets()
+    print("Isolated compatibility experiment" if compatible else "Original published browser", flush=True)
+    total = Counter(item[1] for item in links)
+    passed, objects = Counter(), set()
+    with session(compatible=compatible) as browser:
+        for index, entry in enumerate(links, 1):
+            if browser.visit(*entry):
+                passed[entry[1]] += 1
+                objects.add(entry[2])
+                print(f"{index:02d}/18 {entry[1]} OK", flush=True)
+            else:
+                print(f"{index:02d}/18 {entry[1]} FAIL", flush=True)
+        if compatible and passed == total:
+            verify_boundary(browser, links)
     print(f"Chrome verified {sum(passed.values())}/{len(links)} links to {len(objects)} objects")
     print(" | ".join(f"{tab} {passed[tab]}/{n}" for tab, n in total.items()))
     if passed != total:

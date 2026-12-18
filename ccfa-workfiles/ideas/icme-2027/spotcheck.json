@@ -1,0 +1,255 @@
+{
+  "comparison": "Post hoc. Compare 06:00 marker y (tolerance 0.001 SVG units), observation ID and harvest ID. Any failed cursor rejects a view.",
+  "design": "First (sale, cohort) per pond-day in lexical order. First other pond in the same sale by cohort with different 08:00 oxygen. Replace only the 08:00 vertex y, marker y, row number or the stay ID in separate views. The fifth view adds a synthetic minus sign at 08:00.",
+  "diagnostic": {
+    "by_condition": {
+      "marker": {
+        "disagreements": 12,
+        "full_rejected": 12,
+        "geometry_rejected": 12,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 12
+      },
+      "negative": {
+        "disagreements": 12,
+        "full_rejected": 12,
+        "geometry_rejected": 0,
+        "record_rejected": 12,
+        "row_and_mass_rejected": 12,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 12
+      },
+      "row": {
+        "disagreements": 12,
+        "full_rejected": 12,
+        "geometry_rejected": 0,
+        "record_rejected": 12,
+        "row_and_mass_rejected": 12,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 12
+      },
+      "stay": {
+        "disagreements": 12,
+        "full_rejected": 12,
+        "geometry_rejected": 0,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 0,
+        "trace_rejected": 12,
+        "views": 12
+      },
+      "vertex": {
+        "disagreements": 12,
+        "full_rejected": 12,
+        "geometry_rejected": 12,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 12
+      }
+    },
+    "cursor_positions": 840,
+    "total": {
+      "disagreements": 60,
+      "full_rejected": 60,
+      "geometry_rejected": 24,
+      "record_rejected": 24,
+      "row_and_mass_rejected": 24,
+      "sparse_rejected": 0,
+      "trace_rejected": 12,
+      "views": 60
+    }
+  },
+  "distinct_values_at_0600": 12,
+  "figure_sha256": "d63ef57becf1bd7a09073fe677849e33b94c2f3a21af9e9e09997f0035804a60",
+  "original": {
+    "by_condition": {
+      "clean": {
+        "disagreements": 0,
+        "full_rejected": 0,
+        "geometry_rejected": 0,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 56
+      },
+      "date": {
+        "disagreements": 0,
+        "full_rejected": 56,
+        "geometry_rejected": 56,
+        "record_rejected": 56,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 56,
+        "trace_rejected": 0,
+        "views": 56
+      },
+      "harvest": {
+        "disagreements": 0,
+        "full_rejected": 16,
+        "geometry_rejected": 0,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 16,
+        "trace_rejected": 16,
+        "views": 16
+      },
+      "panel": {
+        "disagreements": 0,
+        "full_rejected": 104,
+        "geometry_rejected": 104,
+        "record_rejected": 104,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 104,
+        "trace_rejected": 0,
+        "views": 104
+      },
+      "reference": {
+        "disagreements": 0,
+        "full_rejected": 48,
+        "geometry_rejected": 0,
+        "record_rejected": 48,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 48,
+        "trace_rejected": 0,
+        "views": 48
+      },
+      "shared": {
+        "disagreements": 0,
+        "full_rejected": 0,
+        "geometry_rejected": 0,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 0,
+        "trace_rejected": 0,
+        "views": 16
+      },
+      "svg": {
+        "disagreements": 0,
+        "full_rejected": 104,
+        "geometry_rejected": 104,
+        "record_rejected": 0,
+        "row_and_mass_rejected": 0,
+        "sparse_rejected": 104,
+        "trace_rejected": 0,
+        "views": 104
+      }
+    },
+    "cursor_positions": 5600,
+    "total": {
+      "disagreements": 0,
+      "full_rejected": 328,
+      "geometry_rejected": 264,
+      "record_rejected": 208,
+      "row_and_mass_rejected": 0,
+      "sparse_rejected": 328,
+      "trace_rejected": 16,
+      "views": 400
+    }
+  },
+  "selections": [
+    {
+      "cohort": "C01",
+      "day": "2025-09-15",
+      "donor_cohort": "C03",
+      "donor_pond": "P02",
+      "pond": "P01",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C03",
+      "day": "2025-09-15",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P02",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C05",
+      "day": "2025-09-15",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P03",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C07",
+      "day": "2025-09-15",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P04",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C09",
+      "day": "2025-09-15",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P05",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C11",
+      "day": "2025-09-15",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P06",
+      "sale": "SALE000001"
+    },
+    {
+      "cohort": "C01",
+      "day": "2025-11-20",
+      "donor_cohort": "C03",
+      "donor_pond": "P02",
+      "pond": "P01",
+      "sale": "SALE000005"
+    },
+    {
+      "cohort": "C03",
+      "day": "2025-11-20",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P02",
+      "sale": "SALE000005"
+    },
+    {
+      "cohort": "C05",
+      "day": "2025-11-20",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P03",
+      "sale": "SALE000005"
+    },
+    {
+      "cohort": "C07",
+      "day": "2025-11-20",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P04",
+      "sale": "SALE000005"
+    },
+    {
+      "cohort": "C09",
+      "day": "2025-11-20",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P05",
+      "sale": "SALE000005"
+    },
+    {
+      "cohort": "C11",
+      "day": "2025-11-20",
+      "donor_cohort": "C01",
+      "donor_pond": "P01",
+      "pond": "P06",
+      "sale": "SALE000005"
+    }
+  ],
+  "snapshot": "a4d78be79a83ac2516ac2742a17222589940c85e3dd9190134c3e0ff799b4524"
+}

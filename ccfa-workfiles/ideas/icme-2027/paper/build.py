@@ -29,7 +29,7 @@ def build(args):
             if sha256(content).hexdigest() != expected:
                 raise ValueError(f"Check {name} against the IEEE SPS v1.1 template before rebuilding")
             (work / name).write_bytes(content)
-        for name in ("main.tex", "water.pdf", "spatial.pdf", "audit.png"):
+        for name in ("main.tex", "water.pdf", "spatial.pdf", "overview.png", "audit.png"):
             shutil.copyfile(HERE / name, work / name)
         # For local XeTeX builds, use the available system font in the scratch
         # directory. Elsewhere main.tex requests TeX Gyre Termes from TeX Live.
@@ -59,11 +59,16 @@ def build(args):
         if args.preview:
             import fitz  # Optional PyMuPDF dependency for the paper-sized preview.
             with fitz.open(target) as pdf:
-                page = pdf[3]
-                if not page.search_for("Fig. 3:") or not page.search_for("HAR000013"):
-                    raise ValueError("Check the page and bounding box of Figure 3")
-                page.get_pixmap(matrix=fitz.Matrix(3.4, 3.4),
-                                clip=fitz.Rect(41, 45, 571, 271)).save(HERE / "figure3.png")
+                for n, mark in ((2, "Map candidates"), (3, "HAR000013")):
+                    captions = [(page, block) for page in pdf for block in page.get_text("blocks")
+                                if block[4].startswith(f"Fig. {n}:")]
+                    if len(captions) != 1:
+                        raise ValueError(f"Check Fig. {n} caption")
+                    page, block = captions[0]
+                    if not page.search_for(mark) or not 145 < block[3] < 310:
+                        raise ValueError(f"Check the position of Fig. {n} before exporting")
+                    page.get_pixmap(matrix=fitz.Matrix(3.4, 3.4),
+                                    clip=fitz.Rect(41, 44, 571, block[3]+7)).save(HERE / f"figure{n}.png")
 
 
 if __name__ == "__main__":
@@ -71,5 +76,5 @@ if __name__ == "__main__":
     parser.add_argument("--template", type=Path, required=True)
     parser.add_argument("--engine", default="tectonic")
     parser.add_argument("--cached", action="store_true", help="Only use cached TeX dependencies")
-    parser.add_argument("--preview", action="store_true", help="Render the current Fig. 3 with PyMuPDF")
+    parser.add_argument("--preview", action="store_true", help="Render Figures 2 and 3 with PyMuPDF")
     build(parser.parse_args())

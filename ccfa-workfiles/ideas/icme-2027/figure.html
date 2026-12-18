@@ -26,6 +26,8 @@ button:hover{border-color:#00836f}.row button{font-size:13px;padding:5px 8px}but
 svg{display:block;width:100%;overflow:visible}svg text{font:13px "Segoe UI",sans-serif;fill:#536f69}
 input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 #record{overflow-wrap:anywhere}footer{margin:14px 1px;overflow-wrap:anywhere}details{margin-top:8px}summary{cursor:pointer}
+#handoff{color:#274e50;font-size:14px;margin:14px 0 0;border-top:1px solid #dce5de;padding-top:10px}
+#handoff summary{font-weight:600}#handoff a{color:#006960;margin-left:18px}#handoff p{margin-top:5px}
 @media(max-width:825px){main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:14px}#list{grid-template-columns:1fr 1fr}.group{font-size:13px;gap:3px;grid-template-columns:auto auto 1fr;padding:8px 5px}.bar{padding:12px;gap:8px}.bar b{font-size:17px}.route{display:grid;grid-template-columns:1fr 1fr}.route i{display:none}.facts{grid-template-columns:1fr}}
 </style></head>
 <body><main>
@@ -50,6 +52,11 @@ input{width:100%;accent-color:#0c7968;margin:4px 0}.facts{display:grid;grid-temp
 <input id="hour" type="range" min="0" max="13" value="6" step="1">
 </div>
 <div class="facts" id="record"></div>
+<details id="handoff"><summary>核查所选份额的塘口　<span id="selectedPond"></span></summary>
+<p class="muted">打开固定版本的本体浏览器，需本机 8792 服务。下列链接以原始分配为准。关系页加载失败不表示没有关系。</p>
+<p>交易导入前<a>来源页</a><a>关系页</a></p>
+<p>交易导入后<a>来源页</a><a>关系页</a></p>
+</details>
 </section></div>
 <footer>数据为 2025 年规则模拟台账。此页用确定性规则演示对象核查，曲线替换仅模拟人为错配。未接入现场、在线智能体或生产系统。
 <details><summary>数据口径与复算</summary>使用 66 表快照中的 sales、sale_items、harvest_sale_allocations、harvests、pond_cohort_occupancy、transfer_allocations 和 water_observations。记录号按源表数据行计，不含表头。只展示起捕当天 00:00 至 13:00 的塘水溶氧，14:00 起捕之后的记录不用于该笔销售。入塘日期取在塘登记。分配净重按唯一分配行相加。塘水是环境背景，不能据此推断个体状态。<br>源包 SHA-256　<span id="batch"></span></details>
@@ -61,6 +68,28 @@ const byId=id=>document.getElementById(id);
 const data=JSON.parse(byId('evidence').textContent);
 const menu=byId('sale'), slider=byId('hour'), swap=byId('flip');
 byId('batch').textContent=data.batch;
+// Verified against the ledger's typed pond edges and both pinned releases.
+const pondIds={
+  P01:'ee6e5f9d-6db5-5bcb-927b-c21679eb8308',
+  P02:'cd37e07e-d5ce-55a8-9c9c-4aaedbdbfb3f',
+  P03:'912d9cba-d84b-5a7d-b7e6-e317d77fb0e1',
+  P04:'daf7641e-323f-5588-9d54-8bce7ecb6645',
+  P05:'ead1e2d7-d274-5927-9b8e-355d1c1c67ac',
+  P06:'78d37cd0-8ed1-55e3-8ba0-e38b9597a623'
+};
+function bindPond(pond){
+  const scope='urn:lzo:csv-batch:v1:'+data.batch;
+  const pins=['16c6ce16-e28c-5e9c-a766-874fca309c5f','df7c844e-00b9-50bb-b0f1-5427ae7d6f3e'];
+  byId('selectedPond').textContent=pond;
+  byId('handoff').querySelectorAll('a').forEach((a,i)=>{
+    a.removeAttribute('href');
+    if(!Object.hasOwn(pondIds,pond))return;
+    const route=new URLSearchParams({view:'instance',iri:scope+':instance:'+pondIds[pond],
+      class:scope+':class:ponds',tab:i%2?'relations':'evidence'});
+    a.href='http://127.0.0.1:8792/ontology/?release_id='+pins[i>>1]+'#'+route;
+    a.target='_blank';a.rel='noopener noreferrer';
+  });
+}
 let active='C13', swapped=false;
 for(const [id,s] of Object.entries(data.sales)){
   menu.add(new Option(id+'  ·  '+s.fish+'  ·  '+s.date,id));
@@ -77,6 +106,7 @@ swap.onclick=()=>{swapped=!swapped;render()};
 slider.oninput=renderReading;
 function render(){
   const s=data.sales[menu.value], g=s.groups, a=g[active], same=match(g,active);
+  bindPond(a.pond);
   byId('total').innerHTML='<small>销售净重</small><b>'+Number(s.kg).toFixed(3)+' kg</b>';
   byId('counts').textContent=new Set(Object.values(g).map(r=>r.pond)).size+' 口塘　/　'+Object.keys(g).length+' 个鱼群　/　'+Object.values(g).flatMap(r=>r.parts).length+' 条分配';
   const list=byId('list');
@@ -156,15 +186,15 @@ function inspectView(sale,c,i){
   const s=data.sales[sale], a=s.groups[c], d=a.at.slice(0,10);
   const series=data.water[d+a.pond], ref=series[i], record=byId('record');
   const id=record.querySelector('b')?.textContent;
-  const row=Number(record.children[1]?.textContent.match(/第 (\d+) 条/)?.[1]);
-  const num=Number(byId('value').textContent.match(/([\d.]+) mg\/L/)?.[1]);
-  const valHour=byId('value').textContent.slice(0,5);
+  const row=Number(record.children[1]?.textContent.match(/^water_observations\.csv　第 (\d+) 条$/)?.[1]);
+  const reading=byId('value').textContent.match(/^(\d{2}:00)　(\d+\.\d{2}) mg\/L$/);
+  const num=Number(reading?.[2]), valHour=reading?.[1];
   const mass=Object.values(s.groups).flatMap(x=>x.parts).reduce((u,p)=>u+Math.round(+p[3]*1000),0);
   const linked=Object.values(data.water).some(points=>points.some(p=>
     p[0]===id && p[2]===row && +p[1]===num)) && mass===Math.round(+s.kg*1000);
   const recorded=linked && ref[0]===id && ref[2]===row && +ref[1]===num &&
     valHour===String(i).padStart(2,'0')+':00' && d+'T'+valHour<a.at &&
-    d>=a.start && d<=a.end && byId('legend').textContent.startsWith(a.pond+' 塘　·　'+d+'　') &&
+    d>=a.start && d<=a.end && byId('legend').textContent===a.pond+' 塘　·　'+d+'　溶氧' &&
     byId('batch').textContent===data.batch &&
     byId('list').querySelector('[aria-pressed="true"]')?.dataset.group===c && menu.value===sale;
   const mark=byId('plot').querySelector('polyline')?.points;
@@ -188,7 +218,7 @@ function diagnose(){
     !r.path?'履历编号与所选份额不符。请核对起捕批次和在塘登记。':
     !r.recorded && !r.geometry?'曲线和观测记录均与预期不符。请核对塘口及起捕日期。':
     !r.recorded?'图线吻合，观测记录与预期不符。请核对时刻和出处。':
-    '引用的观测行正确，图线却与该塘的起捕日记录不一致。';
+    '引用的观测行正确，图线或标记与预期不符。';
 }
 render();
 </script></body></html>

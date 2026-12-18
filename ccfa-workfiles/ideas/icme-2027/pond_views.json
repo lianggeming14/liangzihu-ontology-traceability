@@ -1,0 +1,213 @@
+{
+  "live": {
+    "P01": {
+      "added": 42,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 19711,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        469,
+        42
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 19669,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 4,
+      "tail_positions": 43
+    },
+    "P02": {
+      "added": 42,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 24177,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        4800,
+        135,
+        42
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 24135,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 4,
+      "tail_positions": 45
+    },
+    "P03": {
+      "added": 42,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 24162,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        4800,
+        120,
+        42
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 24120,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 5,
+      "tail_positions": 54
+    },
+    "P04": {
+      "added": 42,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 21446,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        2204,
+        42
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 21404,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 5,
+      "tail_positions": 50
+    },
+    "P05": {
+      "added": 21,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 21425,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        2204,
+        21
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 21404,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 3,
+      "tail_positions": 29
+    },
+    "P06": {
+      "added": 21,
+      "after": {
+        "evidence": true,
+        "relations": false
+      },
+      "before": {
+        "evidence": true,
+        "relations": true
+      },
+      "current": 21422,
+      "current_chunks": [
+        4800,
+        4800,
+        4800,
+        4800,
+        2201,
+        21
+      ],
+      "isolated_reader": {
+        "evidence": true,
+        "relations": true
+      },
+      "previous": 21401,
+      "restored": {
+        "evidence": true,
+        "relations": false
+      },
+      "tail_pages": 3,
+      "tail_positions": 26
+    }
+  },
+  "offline": {
+    "distinct_destinations": 24,
+    "links_per_language": 224,
+    "shared_with_agent": [
+      "P03/evidence",
+      "P05/evidence",
+      "P05/relations"
+    ],
+    "shares_by_pond": {
+      "P01": 8,
+      "P02": 12,
+      "P03": 12,
+      "P04": 8,
+      "P05": 8,
+      "P06": 8
+    }
+  },
+  "pins": [
+    "16c6ce16-e28c-5e9c-a766-874fca309c5f",
+    "df7c844e-00b9-50bb-b0f1-5427ae7d6f3e"
+  ]
+}

@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 import gzip
 import hashlib
+from html import unescape
 from itertools import combinations, permutations
 import json
 import os
@@ -217,9 +218,9 @@ byId('results').textContent=JSON.stringify([out,smoke]);
 </script>"""
 
 
-def browser(probes, executable):
-    page = PAGE.read_text(encoding="utf8")
-    injected = HARNESS.replace("PROBES", json.dumps(probes))
+def browser(probes, executable, *, source_page=None, script=None):
+    page = (source_page or PAGE).read_text(encoding="utf8")
+    injected = (script or HARNESS).replace("PROBES", json.dumps(probes))
     with tempfile.TemporaryDirectory(prefix="pond-replay-", ignore_cleanup_errors=True) as tmp:
         folder = Path(tmp)
         source = folder / "study.html"
@@ -235,7 +236,7 @@ def browser(probes, executable):
         text = html.read_text(encoding="utf8")
         part = re.search(r'<pre id="results">(.*?)</pre>', text, re.S)
         require(part, "No complete DOM result. " + text[-240:])
-        return json.loads(part[1])
+        return json.loads(unescape(part[1]))
 
 def score(inputs, gold):
     """SQL reconstruction scored against the actual assembled DOM."""
