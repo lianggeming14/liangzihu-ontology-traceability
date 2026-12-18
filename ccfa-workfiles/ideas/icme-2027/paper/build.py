@@ -16,7 +16,7 @@ CLASS_SHA = "77950d4bb10945d218da497a94db5c880545ee5f0d9358f1cf0fbeac2d74ddc8"
 IEEE_SHA = "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7"
 
 
-def build(args):
+def build(args, note=False):
     with tempfile.TemporaryDirectory(prefix="sps-build-") as tmp:
         work = Path(tmp)
         for name, expected in (("ieeeconf.cls", CLASS_SHA), ("IEEEtran.cls", IEEE_SHA)):
@@ -29,8 +29,10 @@ def build(args):
             if sha256(content).hexdigest() != expected:
                 raise ValueError(f"Check {name} against the IEEE SPS v1.1 template before rebuilding")
             (work / name).write_bytes(content)
-        for name in ("main.tex", "water.pdf", "spatial.pdf", "overview.png", "interface.png"):
-            shutil.copyfile(HERE / name, work / name)
+        shutil.copyfile(HERE / ("note.tex" if note else "main.tex"), work / "main.tex")
+        if not note:
+            for name in ("water.pdf", "spatial.pdf", "overview.png", "interface.png"):
+                shutil.copyfile(HERE / name, work / name)
         # For local XeTeX builds, use the available system font in the scratch
         # directory. Elsewhere main.tex requests TeX Gyre Termes from TeX Live.
         fontdir = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
@@ -47,7 +49,7 @@ def build(args):
         if issues:
             raise ValueError("Check typesetting: " + ", ".join(issues))
         # The first review draft remains available as main.pdf.
-        target = HERE / "from-sale-to-pond.pdf"
+        target = HERE / ("note.pdf" if note else "from-sale-to-pond.pdf")
         with tempfile.NamedTemporaryFile(dir=HERE, suffix=".pdf", delete=False) as tmp_pdf:
             tmp_pdf.write((work / "main.pdf").read_bytes())
             staged = Path(tmp_pdf.name)
@@ -56,7 +58,7 @@ def build(args):
         finally:
             staged.unlink(missing_ok=True)
         print("Built", target)
-        if args.preview:
+        if args.preview and not note:
             import fitz  # Optional PyMuPDF dependency for the paper-sized preview.
             with fitz.open(target) as pdf:
                 for n, mark in ((2, "Map candidates"), (3, "HAR000013")):
@@ -77,4 +79,8 @@ if __name__ == "__main__":
     parser.add_argument("--engine", default="tectonic")
     parser.add_argument("--cached", action="store_true", help="Only use cached TeX dependencies")
     parser.add_argument("--preview", action="store_true", help="Render Figures 2 and 3 with PyMuPDF")
-    build(parser.parse_args())
+    parser.add_argument("--note", action="store_true", help="Also compile the supplemental note")
+    options = parser.parse_args()
+    build(options)
+    if options.note:
+        build(options, note=True)

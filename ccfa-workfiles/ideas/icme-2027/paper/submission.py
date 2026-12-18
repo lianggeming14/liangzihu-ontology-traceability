@@ -1,0 +1,165 @@
+"""Check the local anonymous manuscript and make its two-file supplement.
+
+Run after build.py --note and record_demo.py. No upload, CMT access or raw
+publication data needed. --check only inspects the current delivery files.
+"""
+import argparse
+from collections import Counter, defaultdict
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+import fitz
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+MOVIE = "walkthrough.mp4"
+NOTE = "note.pdf"
+MAIN = "from-sale-to-pond.pdf"
+TITLE = "From Sale to Pond: Auditing Visual Evidence for Aquaculture Digital Twins"
+REVIEW = "Anonymous ICME Submission"
+# A targeted local check, not a substitute for visual review.
+PRIVATE = re.compile(r"[\w.-]+@[\w.-]+\.\w+|https?://|github|localhost|127\.0\.0\.1|"
+                     r"[a-z]:[/\\]users[/\\]|/home/|liangzihu|[\u4e00-\u9fff]|"
+                     r"\b[0-9a-f]{64}\b|\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b", re.I)
+
+
+def require(ok, what):
+    if not ok:
+        raise ValueError(what)
+
+
+def pdf_checks(filename, pages):
+    with fitz.open(HERE / filename) as doc:
+        require(not doc.needs_pass and not doc.is_encrypted and len(doc)==pages, filename)
+        require(doc.metadata['author']=='Author names withheld for review', 'Author metadata')
+        require(not doc.embfile_names() and not doc.is_form_pdf, 'Unexpected attachment or form')
+        fonts=set()
+        for page in doc:
+            require(tuple(page.rect)==(0,0,612,792), 'Page dimensions')
+            require(not any(link.get('uri') or link.get('file') for link in page.get_links()), 'External link')
+            require(not list(page.annots() or []), 'Review annotations')
+            fonts.update(f[0] for f in page.get_fonts())
+        require(fonts and all(doc.extract_font(f)[-1] for f in fonts), 'Missing font program')
+        text='\n'.join(page.get_text() for page in doc)
+        require(REVIEW in text and '\ufffd' not in text and '??' not in text, 'PDF text or labels')
+        require(not PRIVATE.search(text+str(doc.metadata)+doc.get_xml_metadata()), 'Review anonymity')
+        print(filename, pages, 'pages, embedded fonts',len(fonts))
+        if filename==MAIN:
+            require(doc.metadata['title']==TITLE and ' '.join(text.split(REVIEW)[0].split())==TITLE,'Title')
+            raw=text.split('Abstract\n')[1].split('1. Introduction')[0]
+            abstract=' '.join(row for row in raw.splitlines() if not row.isdecimal())
+            tex=(HERE/'main.tex').read_text(encoding='utf8')
+            source=tex.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
+            require(abstract==source and 100<=len(source.split())<=150,'Source/PDF abstract mismatch')
+            require(re.findall(r'\\cite\{(\w+)\}',tex)==re.findall(r'\\bibitem\{(\w+)\}',tex),
+                    'Check citation order and unique references in this manuscript')
+            require('supplemental video' in text and 'supplemental note' in text,'Supplement references')
+            print('Abstract matches PDF and source, words',len(source.split()))
+            return TITLE+'\n\n'+abstract+'\n'
+
+
+def verify_note():
+    """Compute the table rows from the UI payload without the browser classifier."""
+    html=(HERE/'demo.html').read_text(encoding='utf8')
+    data=json.loads(html.split('id="evidence">')[1].split('</script>')[0])
+    days=defaultdict(Counter)
+    catches=Counter()
+    occupants=defaultdict(set)
+    for sale in data['sales'].values():
+        for cohort,share in sale['groups'].items():
+            require(share['end']=='2025-11-20' and share['at'][10:]=='T14:00','Stay assumption')
+            occupants[share['pond'],share['start']].add((cohort,share['stay']))
+            days[share['at'][:10],share['pond']][share['start']]+=1
+            catches[share['harvest']]+=1
+    require(len(days)==12 and len(catches)==28 and set(catches.values())=={2},'Coverage')
+    for pond,jan,jun in [('P02',{'C03','C04'},'C13'),('P03',{'C05','C06'},'C14')]:
+        for date,cohorts in [('2025-01-10',jan),('2025-06-15',{jun})]:
+            expected={(c,'OCC'+c[1:].zfill(6)) for c in cohorts}
+            require(occupants[pond,date]==expected,'Stay pairs')
+            for c in cohorts:
+                uses=Counter(s['groups'][c]['at'][:10] for s in data['sales'].values() if c in s['groups'])
+                require(uses=={'2025-09-15':2,'2025-11-20':2},'Per-cohort multiplicity')
+    series=[tuple(tuple(obs) for obs in data['water'][d+q]) for d,q in days]
+    require(len(set(series))==12 and all(len(seq)==14 for seq in series),'Water keys')
+    require(len({tuple(i[0] for i in seq) for seq in series})==12,'Reference IDs')
+    src=(HERE/'note.tex').read_text(encoding='utf8')
+    rows=re.findall(r'^(P0[1-6]|Total) & (.*)\\\\$',src,re.M)
+    rows=[(key,tuple(int(x.replace(',','')) for x in val.split(' & '))) for key,val in rows]
+    require(len(rows)==14,'Missing note rows')
+    for i in (0,7):
+        require(rows[i+6]==('Total',tuple(map(sum,zip(*(r[1] for r in rows[i:i+6]))))),'Total')
+    live=json.loads((ROOT/'pond_views.json').read_bytes())['live']
+    f=lambda n:n*(n-1)
+    for i,pond in enumerate(sorted(live)):
+        for day in ['2025-09-15','2025-11-20']:
+            x=days[day,pond]
+            a,b=x['2025-01-10'],x['2025-06-15']
+            require(a+b==sum(x.values()) and rows[i]==(pond,(a,b,a+b,f(a+b),f(a)+f(b))),'Stay group')
+        ref=live[pond]
+        n,m=ref['previous'],ref['current']
+        j=(n-1)//12
+        require(rows[i+7]==(pond,(n,m-n,m,len(ref['current_chunks']),(m-1)//12-j+1,m-j*12)),
+                'Page range')
+        require(rows[i+7][1][-2:]==(ref['tail_pages'],ref['tail_positions']), 'Tail check')
+    result=json.loads((ROOT/'transitions.json').read_bytes())
+    require(result['corrected_sha256']['demo.html']==hashlib.sha256(html.encode()).hexdigest(),'Page digest')
+    require(result['directed_switches']==f(sum(catches.values()))==3080,'Switch count')
+    for key,k in [('water',3),('water_with_footer',4)]:
+        require(result['frozen'][key]['valid']==rows[6][1][k]*2,'Valid count')
+    print('Verified both note tables from the replay and the release report.')
+
+
+def check_movie(tool):
+    if not tool:
+        import imageio_ffmpeg
+        tool=imageio_ffmpeg.get_ffmpeg_exe()
+    cmd=[tool,'-hide_banner','-nostats','-xerror','-i',str(HERE/MOVIE),'-f','null','-']
+    r=subprocess.run(cmd,check=True,capture_output=True)
+    info=r.stderr.decode('utf8',errors='replace').split('Stream mapping:')[0]
+    require(all(x in info for x in ('00:01:23.00','1920x1080','Video: h264','25 fps')), 'Video stream')
+    meta=info.split('Metadata:',1)[1]
+    require('Audio:' not in info and 'Subtitle:' not in info and not PRIVATE.search(meta),'Movie metadata')
+    require(not re.search(r'\b(author|artist|location|comment|copyright)\s*:',meta,re.I),'Movie tags')
+    print('Decoded 83 s of captioned 1080p video.')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--ffmpeg', default=shutil.which('ffmpeg'))
+    args=parser.parse_args()
+    text=pdf_checks(MAIN,6)
+    pdf_checks(NOTE,1)
+    verify_note()
+    check_movie(args.ffmpeg)
+    cmt,archive=HERE/'cmt.txt',HERE/'supplement.zip'
+    media={name:(HERE/name).read_bytes() for name in (NOTE,MOVIE)}
+    if not args.check:
+        stream=BytesIO()
+        with ZipFile(stream,'w') as z:
+            for name,body in media.items():
+                item=ZipInfo(name)
+                item.compress_type=ZIP_DEFLATED
+                z.writestr(item,body)
+        require(stream.tell()<20_000_000,'Size limit')
+        archive.write_bytes(stream.getvalue())
+        cmt.write_text(text,encoding='utf8',newline='\n')
+    require(cmt.read_text(encoding='utf8')==text,'Stale CMT fields')
+    require(archive.stat().st_size<20_000_000,'Size limit')
+    with ZipFile(archive) as z:
+        require(z.namelist()==list(media) and not z.comment and z.testzip() is None,'ZIP structure')
+        for item in z.infolist():
+            require(not item.extra and not item.comment and z.read(item)==media[item.filename],'ZIP content')
+    print('Local checks passed. No submission made.')
+    for f in (HERE/MAIN,archive):
+        print(f.name,f.stat().st_size,hashlib.sha256(f.read_bytes()).hexdigest())
+
+
+if __name__=='__main__':
+    main()

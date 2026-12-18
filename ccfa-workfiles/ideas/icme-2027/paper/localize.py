@@ -48,7 +48,7 @@ LABELS = [
 FOOT = """<footer>Simulated 2025 ledger. The test changes the view, leaving the source data intact.
 <details><summary>Data scope</summary>Each water record describes a pond. The display covers 00:00 to 13:00 on the day of a 14:00 harvest. Row numbers exclude the header. This local replay uses deterministic rules. No model or live service is required.<br>Batch SHA-256 <span id="batch"></span></details></footer>"""
 TIPS = [
-    "Trace mismatch. Check the harvest and occupancy identifiers for this share.",
+    "Trace mismatch. Check the sale, harvest, cohort and stay IDs.",
     "Chart and record mismatch. Check the pond and harvest date.",
     "The curve matches. Check the observation time and source row.",
     "The citation matches. Check the plotted line and its markers.",

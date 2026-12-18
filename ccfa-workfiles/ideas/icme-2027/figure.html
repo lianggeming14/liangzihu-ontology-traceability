@@ -217,7 +217,7 @@ function diagnose(){
   byId('msg').className=r.full?'':'warn';
   byId('msg').textContent=r.full?
     '当前出处、图线和时段相符。'+active+' 在 '+a.pond+' 养殖，本次起捕时间为 '+a.at.replace('T',' ')+'。':
-    !r.path?'履历编号与所选份额不符。请核对起捕批次和在塘登记。':
+    !r.path?'履历编号与所选份额不符。请核对销售单、起捕批次、鱼群和在塘登记。':
     !r.dates?'在塘日期或起捕时刻与所选份额不符。请核对图下的日期。':
     !r.recorded && !r.geometry?'曲线和观测记录均与预期不符。请核对塘口及起捕日期。':
     !r.recorded?'图线吻合，观测记录与预期不符。请核对时刻和出处。':

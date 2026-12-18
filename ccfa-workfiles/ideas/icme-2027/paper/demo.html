@@ -216,7 +216,7 @@ function diagnose(){
   byId('msg').className=r.full?'':'warn';
   byId('msg').textContent=r.full?
     'Consistent. '+active+' was in '+a.pond+' at harvest on '+a.at.replace('T',' ')+'.':
-    !r.path?'Trace mismatch. Check the harvest and occupancy identifiers for this share.':
+    !r.path?'Trace mismatch. Check the sale, harvest, cohort and stay IDs.':
     !r.dates?'The stay dates or catch time below the chart do not match this share.':
     !r.recorded && !r.geometry?'Chart and record mismatch. Check the pond and harvest date.':
     !r.recorded?'The curve matches. Check the observation time and source row.':

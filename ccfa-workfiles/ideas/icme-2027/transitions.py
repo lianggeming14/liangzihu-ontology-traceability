@@ -146,7 +146,7 @@ def main():
     args = ap.parse_args()
     gold = replay.oracle()
     page = replay.PAGE
-    # Reconstruct the frozen public page by reversing just the date guard.
+    # Reverse the date guard and the clarified trace alert for the frozen replay.
     # Abort on any other change, including a different inspector or renderer.
     guard = """  const dates=record.children[2]?.textContent==='在塘登记　'+a.start+' 至 '+a.end &&
     record.children[3]?.textContent==='本次起捕　'+a.at.replace('T',' ');
@@ -154,6 +154,7 @@ def main():
     tip = """    !r.dates?'在塘日期或起捕时刻与所选份额不符。请核对图下的日期。':\n"""
     old = page.read_text(encoding="utf8").replace(guard,
         "  return {linked,recorded,geometry,path,full:path && recorded && geometry};").replace(tip, "")
+    old = old.replace("请核对销售单、起捕批次、鱼群和在塘登记。", "请核对起捕批次和在塘登记。")
     require(hashlib.sha256(old.encode()).hexdigest() == FROZEN, 'Cannot reproduce frozen replay')
     with TemporaryDirectory() as tmp:
         original = Path(tmp) / "original.html"

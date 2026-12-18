@@ -1,0 +1,79 @@
+% IEEE SPS conference template v1.1. The template files are external inputs.
+\documentclass[10pt,doubleanonymous]{ieeeconf}
+\usepackage{booktabs}
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFileExists{times.ttf}{\setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]}{\setmainfont{TeX Gyre Termes}}
+\fi
+% Retain the review template's typography, replacing only its generic author label.
+\makeatletter
+\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Check the ICME review label}}
+\makeatother
+\title{From Sale to Pond\texorpdfstring{\\}{ }Supplemental Note on Replay and Release Checks}
+\begin{document}
+\maketitle
+\section{Reconstructing the switch counts}
+The video shows a simulated ledger in an English browser. The annotations and focus outlines are overlays. Actions use the replay's controls. Injected writes run in a fixed order and the recording pauses between actions for reading. The last two screens summarize the measurements in Tables 3 and 4 of the paper.
+
+\textbf{Inputs.}
+Each selection identifies one sale and one cohort. On each of September 15 and November 20, 2025, the same six ponds contributed 28 selections. Each pond-day has a different sequence of fourteen observation identifiers. Within a pond-day the sequences agree exactly. The counts below apply separately to each date. Columns headed Jan and Jun count shares from cohorts that entered on January 10 or June 15. All stays end on November 20. Catches occur at 14:00 local time.
+
+\begin{center}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Shares per day}&\multicolumn{2}{c}{Valid switches per day}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Pond & Jan & Jun & Total & Water & Water and dates\\
+\midrule
+P01 & 4 & 0 & 4 & 12 & 12\\
+P02 & 4 & 2 & 6 & 30 & 14\\
+P03 & 4 & 2 & 6 & 30 & 14\\
+P04 & 4 & 0 & 4 & 12 & 12\\
+P05 & 4 & 0 & 4 & 12 & 12\\
+P06 & 4 & 0 & 4 & 12 & 12\\
+\midrule
+Total & 24 & 4 & 28 & 108 & 76\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\textbf{Count both directions.}
+Let $f(n)=n(n-1)$. For an input row with counts $a$ and $b$, the water panel can stay for $f(a+b)$ switches at 08:00. The panel with dates can stay for $f(a)+f(b)$. The difference is $2ab$. For P02 this gives $30-14=16$ switches on each date. P03 gives the same result. Doubling the column totals gives 216 and 152 across both dates. No panel crosses dates because its source records would change. The denominator includes all $56\times55$ switches, including those between dates.
+
+\textbf{Four pairs of stays.}
+In P02 the January cohorts C03 and C04 each pair with the June cohort C13. In P03 the January cohorts C05 and C06 each pair with C14, which entered in June. Each cohort retains its own stay ID across both catches and both invoices per catch. Thus the 64 changes of entry date involve four unordered pairs of stays.
+
+\textbf{A different key for the trace.}
+The 28 harvests each supply two invoices. A switch within a harvest preserves the catch, cohort and stay but changes the invoice ID. The resulting $28f(2)=56$ switches explain the misses in the final row of Table 3 under W+H. The trace as a whole cannot be retained for any two distinct selections.
+
+\section{Testing what the browser displays}
+For each ordered pair, select the source and capture its components. Queue a microtask to copy one component. Select the target synchronously, let the microtask run and invoke the inspector with the target and hour. Compare the result to the saved clean components and the source histories. Repeat from a clean source for each component and for a control without the queued write. All comparisons use one release and one language at a time.
+
+For example, switching from C03 to C13 on September 15 preserves all P02 references at a fixed cursor hour. Copying the January entry date as well changes the printed history. The original check inspected the stay ID in a separate bar. The revision also compares the displayed dates and catch time to the requested selection. Repeating these cases checks the repair on the same inputs.
+
+\section{Reopening a relationship view}
+The table gives incoming relationship counts per pond. Each existing block except the partial block has 4,800 entries. The import kept the old blocks and appended one block per pond. The last two columns count the pages examined with the isolated reader and the source IDs checked on those pages.
+
+\begin{center}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Pond & Before & Added & After & Blocks & Pages & IDs\\
+\midrule
+P01 & 19,669 & 42 & 19,711 & 6 & 4 & 43\\
+P02 & 24,135 & 42 & 24,177 & 7 & 4 & 45\\
+P03 & 24,120 & 42 & 24,162 & 7 & 5 & 54\\
+P04 & 21,404 & 42 & 21,446 & 6 & 5 & 50\\
+P05 & 21,404 & 21 & 21,425 & 6 & 3 & 29\\
+P06 & 21,401 & 21 & 21,422 & 6 & 3 & 26\\
+\midrule
+Total & 132,133 & 210 & 132,343 & 38 & 24 & 247\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For $n$ entries before import and $m$ after, the first zero-based page we checked was $\lfloor(n-1)/12\rfloor$. The last was $\lfloor(m-1)/12\rfloor$. We compared each source ID with its position in the concatenated blocks. P03 ended on a full page. We included that page, so its 54 checks cover twelve earlier entries and all 42 additions.
+
+The archived agent calls refer only to the later release. P05 appeared as both a readable source and an inaccessible relationship view. Ten runs had only the latter destination. This count measures access to evidence. It does not determine whether the agent answered correctly.
+\end{document}

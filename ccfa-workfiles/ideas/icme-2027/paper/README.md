@@ -1,10 +1,28 @@
-# 从销售单回到鱼塘 · ICME 2027 英文四稿
+# 从销售单回到鱼塘 · ICME 2027 英文五稿
 
 **From Sale to Pond: Auditing Visual Evidence for Aquaculture Digital Twins**
 
-[六页四稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
+[六页匿名主稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [四稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/dd36ead11ba55760883cf3209f959c8038396d6a/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
 
-2026 年 12 月 18 日。四稿已完成本机编译、离线回放、跨版本逐条关系核查和浏览器实测，尚未投稿。当前编译产物为 from-sale-to-pond.pdf。
+2026 年 12 月 18 日。已完成本地终审和打包，未登录会议系统，未投稿。
+
+## 投稿文件
+
+| 文件 | 用途 | 本地核查 |
+| --- | --- | --- |
+| [from-sale-to-pond.pdf](from-sale-to-pond.pdf) | 常规论文主文件 | 6 页，含图表及 11 条参考文献，匿名作者栏 |
+| [supplement.zip](supplement.zip) | 补充材料栏单独上传 | 2,194,486 字节。只含下列英文说明和演示，正文第 5.4 节已引用两者 |
+| [cmt.txt](cmt.txt) | 复制第一段标题与第二段摘要至 CMT，留在提交包外 | 137 词摘要与 PDF、LaTeX 逐字核对 |
+
+预览补充包中的[一页说明](note.pdf)和[83 秒演示](walkthrough.mp4)。视频为 1920 × 1080，25 帧/秒，H.264，无声，带英文讲解文字。前 64 秒是英文演示页的浏览器画面，光标、标注和高亮用于导读，动作由脚本触发，停留时长供阅读。最后 19 秒按已记录的回放及跨版本检查结果制表，未重演现场作业或把读者端测试时间当作响应性能。
+
+- 00:00–00:28 同塘两群鱼入塘日期不同。先仅沿用水质图，再将原来的日期一起带过来。
+- 00:28–00:46 P02 和 P03 在 08:00 的数值相同。改变出处后图线未变，界面给出告警。
+- 00:46–01:04 同一次起捕的两笔交易。只让旧履历栏滞留会带回上一张销售单号。
+- 01:04–01:23 汇总 3,080 种切换与两个版本的六口塘复查。组件迟写和错引是受控测试。关系页不可用是现有发布中观察到的故障。
+
+主稿与补充包均未附仓库、原始运行档案、访问地址、人员或单位信息。研究资料按项目约定公开同步，公开发布的同名版本仍可能被搜索关联。本文档、评审记录和源码只供项目维护使用。
+
 
 ## 图 2　两笔交易如何指向同一口塘
 
@@ -27,7 +45,7 @@
 
 图 2 的[流程图](overview.png)由 GPT Image 生成，右侧是[原 CAD 对照图](spatial.pdf)中的双候选面片，与 P03 未建立身份映射。图 3 用 LaTeX 排版分配行和核验结果，右侧取自[英文浏览器实测画面](interface.png)，显示同值错引后的实际告警。图 3 已移除原生成式示意图。
 
-### 四稿关键对照
+### 读图与复算
 
 - SALE000001 和 SALE000002 分别得到 C13 的 92.410 kg 和 61.607 kg，来自同一笔 HAR000013。切换订单后，水质与起捕号仍可复用，旧订单号会误导追溯。
 - C03 在 1 月 10 日进入 P02，C13 在 6 月 15 日进入 P02。二者共享 9 月 15 日起捕前的整条水质曲线。图下的在塘日期必须跟着鱼群变化。可在英文演示中切换 C03 和 C13，查看底部 Occupancy 字段。下表的延迟写入由测试程序安排，手动正常切换不会故意制造此故障。
@@ -41,7 +59,11 @@
 | 水质图、引用及日期 | 152 | 2,928 | 64 | 64 | 0 |
 | 履历栏 | 0 | 3,080 | 56 | 0 | 0 |
 
-[结果文件](../transitions.json)同时记录冻结版和修正版。程序只移除新增的日期比对与告警，按三稿公开页面的 SHA-256 校验重建结果，随后运行两版。每种规则的误报数均为 0。64 次遗漏涉及 4 对不同在塘登记，56 次旧销售单号涉及 28 次起捕。各行复用了同一批切换。修正后重放属于回归测试，不估计现场发生率。独立的 SVG 平移反例中，08:00 标记横移一格后，屏幕坐标已经改变而本地坐标未动，两版仍判通过。
+[结果文件](../transitions.json)同时记录冻结版和修正版。程序移除日期比对与告警，并将履历提示还原到原文，按三稿公开页面的 SHA-256 校验重建结果，随后运行两版。每种规则的误报数均为 0。64 次遗漏涉及 4 对不同在塘登记，56 次旧销售单号涉及 28 次起捕。各行复用了同一批切换。修正后重放属于回归测试，不估计现场发生率。独立的 SVG 平移反例中，08:00 标记横移一格后，屏幕坐标已经改变而本地坐标未动，两版仍判通过。
+
+五稿区分了曲线和带光标的面板。同一发布和显示设置下，曲线取决于有序观测序列。面板还要匹配光标小时。例中 C03 的 06:00 为 5.34 mg/L，C13 的 08:00 为 6.01 mg/L。9 月 15 日的起捕时间限定了已售部分的水质窗口，11 月 20 日的离塘日期属于余下鱼群，按事后记录重建。午夜下界来自当日图表的展示选择。
+
+补充说明将每个起捕日的六口塘按 1 月和 6 月入塘的鱼群拆开。P02 的 C03、C04 分别与 C13 配对，P03 的 C05、C06 分别与 C14 配对。每个鱼群的在塘登记在两次起捕时保持不变，每次起捕供应两张销售单。单日 108 种切换可沿用整组水质，76 种还可沿用日期，两日合计 216 和 152。新增的说明使读者可复算这些计数，未增加样本。
 
 ## 论文与实验对应关系
 
@@ -97,13 +119,23 @@ python -B -X utf8 "$work/pond_views.py" --live --check
 本稿使用 [ICME 2027 作者要求](https://2027.ieeeicme.org/authors/initial-author-instructions)指定的 [IEEE SPS 模板](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)，本机模板为 2026-11-02 v1.1。外部模板与商业字体原件未重新分发。把官方 ZIP 路径传给 [build.py](build.py)，或在模板中加入 main.tex、water.pdf、spatial.pdf、overview.png 和 interface.png。
 
 ```powershell
-python -B -X utf8 "$work/paper/build.py" --template "IEEE_Signal_Processing_Society_Conference___Workshop_Template.zip" --engine tectonic
+python -B -X utf8 "$work/paper/build.py" --template "IEEE_Signal_Processing_Society_Conference___Workshop_Template.zip" --engine tectonic --note --preview
 ```
 
 本机以 Tectonic 0.15.0 和 Times New Roman 编译。加 `--preview` 用 PyMuPDF 导出含图注的图 2 和图 3。重画数据图需要 NumPy、Matplotlib，运行 `python -B -X utf8 "$work/paper/plots.py"`。如需更新英文页和紧凑版截图，运行 `python -B -X utf8 "$work/paper/localize.py" --capture`。紧凑版隐藏可选的本机跳转区。
 
-四稿已核查 6 页 US Letter、10 磅正文、141 词摘要、匿名作者栏、嵌入字体、11 条文献引用及图表版面。编译器仍提示字体初始化、行号宏包编码和局部排版疏松，未发现成品缺字、未解析引用或超栏。未进行会议在线系统或 PDF eXpress 认证。
+从本地录制或再次核对补充材料时，使用 Python 3.10 以上、PyMuPDF、websocket-client、本机 Chrome 及支持 libx264 的 FFmpeg。找不到 FFmpeg 时可使用 imageio-ffmpeg。运行[录制脚本](record_demo.py)不需要启动本体服务。仅检查已生成的文件时，直接执行最后一条。脚本校验 ZIP 白名单、摘要、PDF、视频解码、日期分组和两张补充表。重编译后的时间戳或不同编码环境可能改变文件字节，更新后应相应重新打包。
 
-按 [IEEE 关于 AI 生成内容的说明](https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/)，四稿披露了 AI 参与文献检索、写作、代码及图 2 流程图的生成。正式投稿前作者需核对主张、来源、数据使用与署名。公开仓库、含地名的证据页和发布标识可能暴露作者身份，不能直接作为双盲材料提交。
+```powershell
+python -B -X utf8 "$work/paper/record_demo.py"
+python -B -X utf8 "$work/paper/submission.py"
+python -B -X utf8 "$work/paper/submission.py" --check
+```
+
+五稿已核查 6 页 US Letter、10 磅正文、137 词摘要、匿名作者栏、嵌入字体、11 条文献引用及图表版面。编译器仍提示字体初始化、行号宏包编码和局部排版疏松，未发现成品缺字、未解析引用或超栏。未进行会议在线系统或 PDF eXpress 认证。
+
+按 [IEEE 关于 AI 生成内容的说明](https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/)，五稿披露了 AI 参与文献检索、主稿和补充说明写作、代码、视频脚本及图 2 流程图的生成。正式投稿前作者需核对主张、来源、数据使用与署名。公开仓库、含地名的证据页和发布标识可能暴露作者身份，不能直接作为双盲材料提交。
 
 [常规论文截止日期](https://2027.ieeeicme.org/about/important-dates)为 2026 年 12 月 30 日。按[征稿范围](https://2027.ieeeicme.org/authors/call-for-papers)，优先考虑 Emerging multimedia applications and technologies，正式主题选项需以投稿界面为准。
+
+按[常规论文初稿说明](https://2027.ieeeicme.org/authors/initial-author-instructions)，匿名补充文件须合在一个不超过 20 MB 的 ZIP 中。正式提交还涉及作者顺序、机构与邮箱、利益冲突、审稿人要求（如适用）、原创性及无一稿多投声明、获录用后到场报告和注册安排。此处未代填或作出任何承诺。会议入口为 [ICME 2027 CMT](https://cmt3.research.microsoft.com/IEEEICME2027)。
