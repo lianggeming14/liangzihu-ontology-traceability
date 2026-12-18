@@ -1,5 +1,7 @@
 # 同塘不同群：水产养殖智能体如何判断一条证据属于哪批鱼？
 
+> **当前推荐以整套系统为论文主线。** 阅读[从销售单回到鱼塘：系统论文方案与 Auto-Slides 对照](SYSTEM.md)，或下载[交互图 1](figure.html)后用浏览器打开。下面保留同塘投喂和分塘案例，作为系统论文的专项分析。
+
 **ICME 2027 选题与证据审查 · 2026-12-18**
 
 *Same Pond, Different Cohorts: Multimodal Evidence Attribution for Aquaculture Traceability*
