@@ -1,16 +1,56 @@
-% IEEE SPS conference template v1.1. The template files are external inputs.
-\documentclass[10pt,doubleanonymous]{ieeeconf}
+% IEEE Conference Template v1.1 (2026/11/02)
+% Requires ieeeconf.cls v1.1.
+
+% Document class:
+%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
+%
+% Modes:
+%   singleanonymous  review mode (authors visible, line numbers)
+%   doubleanonymous  review mode (authors hidden, line numbers)
+%   cameraready      camera-ready mode (authors visible) (default)
+%
+% Font size:
+%   Use 10pt (default). Use 9pt only if allowed by the conference.
+%
+% Hyperlinks:
+%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
+%
+% Example:
+%   \documentclass[doubleanonymous]{ieeeconf}
+%   \documentclass[9pt,singleanonymous]{ieeeconf}
+
+\documentclass[10pt]{ieeeconf}
+
+% Add packages here (several common packages are already included in the .sty file).
+% --------------------
+\usepackage{bm} % for bold math symbols (incl. Greek letters) with \bm{}
+\usepackage{siunitx}
+\robustify\bfseries
 \usepackage{booktabs}
-\ifdefined\XeTeXversion
-  \usepackage{fontspec}
-  \IfFileExists{times.ttf}{\setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]}{\setmainfont{TeX Gyre Termes}}
-\fi
-% Retain the review template's typography, replacing only its generic author label.
-\makeatletter
-\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Check the ICME review label}}
-\makeatother
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+
+% Add definitions here.
+% --------------------
+\newcommand{\RR}{\mathbb{R}}
+
+% Title
 \title{From Sale to Pond: Auditing Visual Evidence\texorpdfstring{\\}{ }for Aquaculture Digital Twins}
+
+% Authors:
+% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
+% Use \authorbreak to start a new line
+\addauthor{Anonymous ICME Submission}{}
+
+% Affiliations:
+% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
+% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
+% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
+
+
 \begin{document}
+
 \maketitle
 
 \begin{abstract}
@@ -39,15 +79,7 @@ We use the ontology to generate matched tests for linked views. We group selecti
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[c]{0.715\textwidth}
-\includegraphics[width=\linewidth]{overview.png}
-\end{minipage}
-\hfill
-\begin{minipage}[c]{0.26\textwidth}
-\centering
-{\bfseries P03 on June 15}\par\smallskip
-\includegraphics[width=\linewidth]{entry.pdf}
-\end{minipage}
+\includegraphics[width=\textwidth]{figure2.pdf}
 \caption{Two routes to P03. A sale of C14 and an archived query about C005 in sale S024 reach the same pond record. At right, the June 15 curve describes the pond all day. Dark cells mark the hours when the register places C06 and C14 there. C14 entered at 11:00 local time.}
 \label{fig:system}
 \end{figure*}
@@ -102,40 +134,8 @@ The first sale allocates 58.577 and 33.833\,kg of C13 across two grades, compare
 \subsection{Checking the rendered view}
 \begin{figure*}[t]
 \centering
-\begin{minipage}[c]{.38\textwidth}
-\footnotesize
-\textbf{(a) Allocations for C13, harvest HAR000013}\par\smallskip
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcr@{}}
-\toprule
-Sale & Allocation & Grade & kg\\
-\midrule
-SALE000001 & HSA000007 & A & 58.577\\
-            & HSA000015 & B & 33.833\\
-SALE000002 & HSA000023 & A & 39.051\\
-            & HSA000031 & B & 22.556\\
-\bottomrule
-\end{tabular*}
-\par\medskip
-\textbf{(b) C13 in the first sale at 08:00}\par\smallskip
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-Change & Trace & Record & Plot & Dates\\
-\midrule
-None & Pass & Pass & Pass & Pass\\
-C03 water & Pass & Pass & Pass & Pass\\
-C03 water + dates & Pass & Pass & Pass & \textbf{Fail}\\
-C03 harvest ID & \textbf{Fail} & Pass & Pass & Pass\\
-C14 citation & Pass & \textbf{Fail} & Pass & Pass\\
-C14 curve & Pass & Pass & \textbf{Fail} & Pass\\
-\bottomrule
-\end{tabular*}
-\end{minipage}
-\hfill
-\begin{minipage}[c]{.595\textwidth}
-\centering
-\includegraphics[width=\linewidth,trim=610bp 33bp 45bp 455bp,clip]{interface.png}
-\end{minipage}
-\caption{One harvest supplies two invoices (a). All six views show 6.01\,mg/L (b). The revised inspector accepts the C03 water panel but rejects its January entry date for C13. At right, the browser flags the C14 citation. The curve still describes P02, but the source points to O3\_257\_08 in P03, row 23,697. C13 requires O2\_257\_08, row 14,937.}
+\includegraphics[width=\textwidth]{figure3.pdf}
+\caption{(a) Two invoices share harvest HAR000013. (b) Checks for C13 in the first invoice at 08:00. All six views show 6.01\,mg/L. The highlighted substitution keeps the P02 curve but cites P03.}
 \label{fig:interface}
 \end{figure*}
 
@@ -341,64 +341,14 @@ We assume a trusted selection and one catch per share. The inspector reads local
 \section{Conclusion}
 The ontology links a chart to a pond and its annotations to particular stays or transactions. A pond curve can remain valid while its dates or marked hours change. Following the links beyond the chart exposed a separate failure. All original resolved edges survived publication, yet ten archived agent runs linked only to a view that failed to load.
 
-\section*{Acknowledgments}
-OpenAI Codex assisted with literature retrieval and drafted all sections, analysis and plotting code, and the supplemental note and video script. OpenAI GPT Image generated the flow diagram in Fig.~\ref{fig:system}.
+% Either list references using the bibliography style file IEEEtran.bst:
 
-\begin{thebibliography}{10}
-\bibitem{verdouw}
-C. Verdouw, B. Tekinerdogan, A. Beulens, and S. Wolfert,
-``Digital twins in smart farming,'' \emph{Agricultural Systems}, vol.~189, art.~103046, 2021.
+% \clearpage
+% The \IEEEtriggeratref{XX} command can be used to move to the next column before the XX-th reference
+% to balance the two columns of the reference section
+% \IEEEtriggeratref{XX}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
 
-\bibitem{aquagraph}
-S.~J. Ohrem \emph{et al.},
-``AquaGraph---using graph databases to visualize and optimize decisions in aquaculture,''
-\emph{Aquaculture Europe}, Rimini, Italy, meeting abstract 39629, 2022.
 
-\bibitem{salmon}
-D. Persson, A. N{\o}dtvedt, A. Aunsmo, and M. Stormoen,
-``Analysing mortality patterns in salmon farming using daily cage registrations,''
-\emph{Journal of Fish Diseases}, vol.~45, no.~2, pp.~335--347, 2022.
-
-\bibitem{agri}
-J. Qiu \emph{et al.},
-``AgriAgent: End-to-end large model agent system architecture for agricultural environment control,''
-\emph{Smart Agriculture}, vol.~8, no.~2, pp.~220--236, 2026.
-
-\bibitem{provenance}
-F. Psallidas and E. Wu, ``Provenance for interactive visualizations,''
-in \emph{Proc. Workshop on Human-In-the-Loop Data Analytics (HILDA)}, 2018, art.~9, pp.~1--8.
-
-\bibitem{qu}
-Z. Qu and J. Hullman, ``Keeping multiple views consistent: Constraints, validations, and exceptions in visualization authoring,''
-\emph{IEEE Trans. Vis. Comput. Graph.}, vol.~24, no.~1, pp.~468--477, 2018.
-
-\bibitem{diel}
-Y. Wu, R. Chang, J. M. Hellerstein, A. Satyanarayan, and E. Wu,
-``DIEL: Interactive visualization beyond the here and now,''
-\emph{IEEE Trans. Vis. Comput. Graph.}, vol.~28, no.~1, pp.~737--746, 2022.
-
-\bibitem{panorama}
-D. Tang, A. Fekete, I. Gupta, and A. G. Parameswaran,
-``Transactional Panorama: A conceptual framework for user perception in analytical visual interfaces,''
-\emph{Proc. VLDB Endow.}, vol.~16, no.~6, pp.~1494--1506, 2023.
-
-\bibitem{mv}
-Y. Zhao \emph{et al.}, ``MV-Bench: Benchmarking multimodal large language models for coordinated multi-view interface construction,''
-arXiv:2607.19910, 2026.
-
-\bibitem{slides}
-Y. Yang, W. Jiang, Y. Wang, Y. Song, Y. Wang, and C. Zhang,
-``Auto-Slides: An interactive multi-agent system for creating and customizing research presentations,''
-in \emph{Proc. IEEE Int. Conf. Multimedia and Expo (ICME)}, 2026, pp.~1--6.
-
-\bibitem{magic}
-Y. Xie, Z. Wang, L. Wang, J. Zhu, Z. Shen, and Y. Luo,
-``DataMagic: Authoring data videos through declarative multi-agent orchestration,''
-arXiv:2609.33403, 2026.
-
-\bibitem{mirages}
-A. McNutt, G. Kindlmann, and M. Correll,
-``Surfacing visualization mirages,''
-in \emph{Proc. CHI Conf. Human Factors in Computing Systems}, 2020, pp.~1--16.
-\end{thebibliography}
 \end{document}

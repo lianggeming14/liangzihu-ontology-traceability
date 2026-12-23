@@ -1,86 +1,133 @@
-"""Compile with a locally supplied, unmodified SPS v1.1 package.
+"""Build the ICME manuscript with the unchanged SPS v1.1 template and BibTeX.
 
-python build.py --template <official ZIP or folder> --engine <tectonic executable>
+The bundled classes and style are sufficient. Pass --template with the original
+SPS zip or a folder to additionally check this distribution against the original.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
-import os
+import re
 import shutil
 import subprocess
 import tempfile
 from zipfile import ZipFile
 
+import fitz
+
 HERE = Path(__file__).resolve().parent
-CLASS_SHA = "77950d4bb10945d218da497a94db5c880545ee5f0d9358f1cf0fbeac2d74ddc8"
-IEEE_SHA = "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7"
+TEMPLATE = {
+    "ieeeconf.cls": "77950d4bb10945d218da497a94db5c880545ee5f0d9358f1cf0fbeac2d74ddc8",
+    "IEEEtran.cls": "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7",
+    "IEEEtran.bst": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f",
+}
+PREAMBLE = "25a94e7cbe6f89beca59c57f7aaf4581f1296ac9fb1416a42ac4099b14cdf317"
+FIGURES = ("water.pdf", "figure2.pdf", "figure3.pdf")
+SOURCES = ("main.tex", "refs.bib", *TEMPLATE, *FIGURES)
+
+
+def check_source(root, original=None):
+    for name, checksum in TEMPLATE.items():
+        content = (root / name).read_bytes()
+        if sha256(content).hexdigest() != checksum:
+            raise ValueError(f"Unexpected SPS template file {name}. Use the unmodified files with LF endings.")
+        if original:
+            if original.is_dir():
+                base = (original / name).read_bytes()
+            else:
+                with ZipFile(original) as z:
+                    entry, = [f for f in z.namelist() if f.split("/")[-1] == name]
+                    base = z.read(entry)
+            if base != content:
+                raise ValueError(f"Template mismatch for {name}")
+    for name in ("main.tex","note.tex"):
+        if name=="note.tex" and not (root / name).exists():
+            continue
+        src = (root/name).read_text(encoding="utf8")
+        if sha256(src.split(r"\title{")[0].encode()).hexdigest() != PREAMBLE:
+            raise ValueError(f"{name}: modified SPS preamble")
+        if r"\addauthor{Anonymous ICME Submission}{}" not in src or re.search(
+                r"acknowledg|\\(?:vspace|setlength|patchcmd|renewcommand|geometry|bibitem)\b",src,re.I):
+            raise ValueError(f"Review layout, author block or bibliography in {name}")
+    tex = (root/"main.tex").read_text(encoding="utf8")
+    if tuple(re.findall(r"\\includegraphics(?:\[.*?\])?\{(.*?)\}",tex)) != FIGURES:
+        raise ValueError("Expected the three standalone vector figures")
+    for name in FIGURES:
+        with fitz.open(root/name) as d:
+            if (len(d)!=1 or d[0].get_images(full=True) or not d[0].get_drawings()
+                    or not d[0].get_text() or not all(d.extract_font(f[0])[-1] for f in d[0].get_fonts())):
+                raise ValueError(f"Check vector paths and embedded text in {name}")
+
+
+def compile_document(work, stem, engine="pdflatex", bibtex="bibtex"):
+    def run(command):
+        proc = subprocess.run(command, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if proc.returncode:
+            raise RuntimeError(proc.stdout.decode(errors="replace")[-2000:])
+
+    latex = [engine, "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode",
+             "-file-line-error", stem + ".tex"]
+    run(latex)
+    if stem=="main":
+        run([bibtex,stem])
+        biblog=(work/"main.blg").read_text(errors="replace")
+        if "Warning--" in biblog or "Database file #1: refs.bib" not in biblog:
+            raise ValueError(biblog[-1400:])
+        cited = re.findall(r"\\cite\{(\w+)\}", (work/"main.tex").read_text(encoding="utf8"))
+        rendered = re.findall(r"\\bibitem\{(\w+)\}", (work/"main.bbl").read_text(encoding="utf8"))
+        if len(rendered)!=12 or rendered!=cited:
+            raise ValueError(f"Unexpected BibTeX entries {rendered}")
+        run(latex)
+    run(latex)
+    log = (work/(stem+".log")).read_text(errors="replace")
+    errors = [line for line in log.splitlines() if any(word in line for word in
+              ("Overfull", "undefined references", "Missing character:", "multiply defined",
+               "undefined citations", "LaTeX Warning:", "Rerun to get"))]
+    if errors:
+        raise ValueError("\n".join(errors))
+    filename = work / (stem+".pdf")
+    with fitz.open(filename) as doc:
+        if len(doc)!=(6 if stem=="main" else 1) or any(page.get_images(full=True) for page in doc):
+            raise ValueError(f"{stem}: check page count or raster content")
+    return filename
 
 
 def build(args, note=False):
-    with tempfile.TemporaryDirectory(prefix="sps-build-") as tmp:
+    stem = "note" if note else "main"
+    with tempfile.TemporaryDirectory(prefix="icme-sps-") as tmp:
         work = Path(tmp)
-        for name, expected in (("ieeeconf.cls", CLASS_SHA), ("IEEEtran.cls", IEEE_SHA)):
-            if args.template.is_dir():
-                content = (args.template / name).read_bytes()
-            else:
-                with ZipFile(args.template) as z:
-                    found, = [f for f in z.namelist() if f.split("/")[-1] == name]
-                    content = z.read(found)
-            if sha256(content).hexdigest() != expected:
-                raise ValueError(f"Check {name} against the IEEE SPS v1.1 template before rebuilding")
-            (work / name).write_bytes(content)
-        shutil.copyfile(HERE / ("note.tex" if note else "main.tex"), work / "main.tex")
-        if not note:
-            for name in ("water.pdf", "entry.pdf", "overview.png", "interface.png"):
-                shutil.copyfile(HERE / name, work / name)
-        # For local XeTeX builds, use the available system font in the scratch
-        # directory. Elsewhere main.tex requests TeX Gyre Termes from TeX Live.
-        fontdir = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
-        names = ["times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"]
-        if all((fontdir / n).is_file() for n in names):
-            for name in names:
-                shutil.copyfile(fontdir / name, work / name)
-        opts = ["-C"] if args.cached else []
-        subprocess.run([args.engine, "-X", "compile", *opts, "--keep-logs", "main.tex"],
-                       cwd=work, check=True)
-        log = (work / "main.log").read_text(encoding="utf8", errors="replace")
-        issues = [t for t in ("Overfull", "undefined references", "Missing character:",
-                              "multiply defined", "undefined citations") if t in log]
-        if issues:
-            raise ValueError("Check typesetting: " + ", ".join(issues))
-        # The first review draft remains available as main.pdf.
+        for file in (("note.tex", *TEMPLATE) if note else SOURCES):
+            shutil.copyfile(HERE/file,work/file)
+        result = compile_document(work,stem,args.engine,args.bibtex)
         target = HERE / ("note.pdf" if note else "from-sale-to-pond.pdf")
-        with tempfile.NamedTemporaryFile(dir=HERE, suffix=".pdf", delete=False) as tmp_pdf:
-            tmp_pdf.write((work / "main.pdf").read_bytes())
-            staged = Path(tmp_pdf.name)
+        with tempfile.NamedTemporaryFile(dir=HERE, suffix=".pdf", delete=False) as f:
+            f.write(result.read_bytes())
+            stage = Path(f.name)
         try:
-            staged.replace(target)
+            stage.replace(target)
         finally:
-            staged.unlink(missing_ok=True)
-        print("Built", target)
+            stage.unlink(missing_ok=True)
+        print("Built",target.name)
         if args.preview and not note:
-            import fitz  # Optional PyMuPDF dependency for the paper-sized preview.
+            # PNGs are only for the repository README. LaTeX uses PDF throughout.
             with fitz.open(target) as pdf:
-                for n, mark in ((2, "P03 on June 15"), (3, "HAR000013")):
-                    captions = [(page, block) for page in pdf for block in page.get_text("blocks")
-                                if block[4].startswith(f"Fig. {n}:")]
-                    if len(captions) != 1:
-                        raise ValueError(f"Check Fig. {n} caption")
-                    page, block = captions[0]
-                    if not page.search_for(mark) or not 145 < block[3] < 310:
-                        raise ValueError(f"Check the position of Fig. {n} before exporting")
-                    page.get_pixmap(matrix=fitz.Matrix(3.4, 3.4),
-                                    clip=fitz.Rect(41, 44, 571, block[3]+7)).save(HERE / f"figure{n}.png")
+                for n, marker in ((2,"C005"),(3,"HAR000013")):
+                    page, box = [(page,block) for page in pdf for block in page.get_text("blocks")
+                                 if block[4].startswith(f"Fig. {n}:")][0]
+                    if not page.search_for(marker) or not 145 < box[3] < 310:
+                        raise ValueError(f"Check placement of Fig. {n}")
+                    page.get_pixmap(matrix=fitz.Matrix(3,3),
+                                    clip=fitz.Rect(41,44,571,box[3]+7)).save(HERE/f"figure{n}.png")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--template", type=Path, required=True)
-    parser.add_argument("--engine", default="tectonic")
-    parser.add_argument("--cached", action="store_true", help="Only use cached TeX dependencies")
-    parser.add_argument("--preview", action="store_true", help="Render Figures 2 and 3 with PyMuPDF")
-    parser.add_argument("--note", action="store_true", help="Also compile the supplemental note")
+    parser.add_argument("--template",type=Path,help="Compare bundled files with an original SPS ZIP or folder")
+    parser.add_argument("--engine",default="pdflatex",help="pdfLaTeX executable")
+    parser.add_argument("--bibtex",default="bibtex")
+    parser.add_argument("--preview",action="store_true",help="Refresh the two README thumbnails")
+    parser.add_argument("--note",action="store_true",help="Also compile the one-page supplement")
     options = parser.parse_args()
+    check_source(HERE,options.template)
     build(options)
     if options.note:
-        build(options, note=True)
+        build(options,note=True)

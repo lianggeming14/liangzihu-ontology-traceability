@@ -1,17 +1,58 @@
-% IEEE SPS conference template v1.1. The template files are external inputs.
-\documentclass[10pt,doubleanonymous]{ieeeconf}
+% IEEE Conference Template v1.1 (2026/11/02)
+% Requires ieeeconf.cls v1.1.
+
+% Document class:
+%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
+%
+% Modes:
+%   singleanonymous  review mode (authors visible, line numbers)
+%   doubleanonymous  review mode (authors hidden, line numbers)
+%   cameraready      camera-ready mode (authors visible) (default)
+%
+% Font size:
+%   Use 10pt (default). Use 9pt only if allowed by the conference.
+%
+% Hyperlinks:
+%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
+%
+% Example:
+%   \documentclass[doubleanonymous]{ieeeconf}
+%   \documentclass[9pt,singleanonymous]{ieeeconf}
+
+\documentclass[10pt]{ieeeconf}
+
+% Add packages here (several common packages are already included in the .sty file).
+% --------------------
+\usepackage{bm} % for bold math symbols (incl. Greek letters) with \bm{}
+\usepackage{siunitx}
+\robustify\bfseries
 \usepackage{booktabs}
-\ifdefined\XeTeXversion
-  \usepackage{fontspec}
-  \IfFileExists{times.ttf}{\setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]}{\setmainfont{TeX Gyre Termes}}
-\fi
-% Retain the review template's typography, replacing only its generic author label.
-\makeatletter
-\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}{}{\errmessage{Check the ICME review label}}
-\makeatother
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+
+% Add definitions here.
+% --------------------
+\newcommand{\RR}{\mathbb{R}}
+
+% Title
 \title{From Sale to Pond\texorpdfstring{\\}{ }Supplemental Note on Replay and Release Checks}
+
+% Authors:
+% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
+% Use \authorbreak to start a new line
+\addauthor{Anonymous ICME Submission}{}
+
+% Affiliations:
+% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
+% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
+% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
+
+
 \begin{document}
+
 \maketitle
+
 \section{Reconstructing the switch counts}
 The video uses a simulated ledger. The browser actions are scripted, with pauses and annotations for readability. The final screens summarize Tables 3 and 4.
 

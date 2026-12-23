@@ -15,6 +15,7 @@ import subprocess
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import fitz
+from build import check_source
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -37,11 +38,12 @@ def require(ok, what):
 def pdf_checks(filename, pages):
     with fitz.open(HERE / filename) as doc:
         require(not doc.needs_pass and not doc.is_encrypted and len(doc)==pages, filename)
-        require(doc.metadata['author']=='Author names withheld for review', 'Author metadata')
+        require(doc.metadata['author']==REVIEW, 'Author metadata')
         require(not doc.embfile_names() and not doc.is_form_pdf, 'Unexpected attachment or form')
         fonts=set()
         for page in doc:
             require(tuple(page.rect)==(0,0,612,792), 'Page dimensions')
+            require(not page.get_images(full=True), 'Unexpected bitmap in document')
             require(not any(link.get('uri') or link.get('file') for link in page.get_links()), 'External link')
             require(not list(page.annots() or []), 'Review annotations')
             fonts.update(f[0] for f in page.get_fonts())
@@ -57,8 +59,12 @@ def pdf_checks(filename, pages):
             tex=(HERE/'main.tex').read_text(encoding='utf8')
             source=tex.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
             require(abstract==source and 100<=len(source.split())<=150,'Source/PDF abstract mismatch')
-            require(re.findall(r'\\cite\{(\w+)\}',tex)==re.findall(r'\\bibitem\{(\w+)\}',tex),
-                    'Check citation order and unique references in this manuscript')
+            db = (HERE/'refs.bib').read_text(encoding='utf8')
+            cited=re.findall(r'\\cite\{(\w+)\}',tex)
+            require(len(set(cited))==12 and cited==re.findall(r'@\w+\{(\w+),',db)
+                    and r'\bibliography{refs}' in tex and r'\bibliographystyle{IEEEtran}' in tex,
+                    'Check BibTeX keys and style')
+            require('acknowledg' not in text.lower() and 'References' in text, 'Review end matter')
             # A line number can sit between the two halves of a hyphenated word.
             body = re.sub(r'-\n(?:\d+\n)?(?=[a-z])', '', text)
             body = ' '.join(re.sub(r'\n\d+\n', ' ', body).split())
@@ -149,6 +155,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--ffmpeg', default=shutil.which('ffmpeg'))
     args=parser.parse_args()
+    check_source(HERE)
     text=pdf_checks(MAIN,6)
     pdf_checks(NOTE,1)
     verify_note()
