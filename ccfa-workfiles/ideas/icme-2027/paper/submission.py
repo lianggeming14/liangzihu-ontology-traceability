@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 from io import BytesIO
+from itertools import permutations
 import json
 from pathlib import Path
 import re
@@ -61,7 +62,7 @@ def pdf_checks(filename, pages):
             require(abstract==source and 100<=len(source.split())<=150,'Source/PDF abstract mismatch')
             db = (HERE/'refs.bib').read_text(encoding='utf8')
             cited=re.findall(r'\\cite\{(\w+)\}',tex)
-            require(len(set(cited))==12 and cited==re.findall(r'@\w+\{(\w+),',db)
+            require(len(set(cited))==14 and cited==re.findall(r'@\w+\{(\w+),',db)
                     and r'\bibliography{refs}' in tex and r'\bibliographystyle{IEEEtran}' in tex,
                     'Check BibTeX keys and style')
             require('acknowledg' not in text.lower() and 'References' in text, 'Review end matter')
@@ -73,10 +74,55 @@ def pdf_checks(filename, pages):
             return TITLE+'\n\n'+abstract+'\n'
 
 
+def verify_rules(data):
+    """Recount Table 5 and the four routes in the introduction from the ledger extract."""
+    states = {}
+    for sale, invoice in data['sales'].items():
+        for cohort, g in invoice['groups'].items():
+            samples = data['water'][g['at'][:10]+g['pond']]
+            refs = tuple((obs, row) for obs, _, row in samples)
+            states[sale, cohort] = {
+                'Reading': float(samples[8][1]), 'Citation': refs[8],
+                'Harvest': g['harvest'], 'Water panel': (refs, 8),
+                'Trace bar': (sale, g['harvest'], cohort, g['stay']),
+                'Dates': (g['start'], g['end'], g['at']), 'pond': g['pond']
+            }
+    target = states['SALE000001', 'C13']
+    for key, expected in [(('SALE000001', 'C03'), (True, False)),
+                          (('SALE000001', 'C14'), (False, True)),
+                          (('SALE000001', 'C05'), (False, False)),
+                          (('SALE000002', 'C13'), (True, True))]:
+        old = states[key]
+        require(old['Reading'] == target['Reading'] == 6.01 and
+                tuple(old[k] == target[k] for k in ('Water panel', 'Dates')) == expected and
+                old['Trace bar'] != target['Trace bar'], 'Introduction examples')
+    tex = (HERE/'main.tex').read_text(encoding='utf8')
+    tab = tex.split(r'\label{tab:rules}')[1].split(r'\bottomrule')[0]
+    rows = [line[:-2].split(' & ') for line in tab.split(r'\midrule')[1].splitlines() if line.strip()]
+    pairs = list(permutations(states.values(), 2))
+    rules = [('Reading', 'Citation'), ('Harvest', 'Water panel'), ('Harvest', 'Trace bar'),
+             ('Water panel', 'Dates'), ('Dates', 'Water panel')]
+    require(len(pairs) == 3080 and [(b, c) for b, c, *_ in rows] == rules, 'Rule coverage')
+    for b, c, *printed in rows:
+        counts = Counter((x[b] == y[b], x[c] == y[c]) for x, y in pairs)
+        values = [counts[True, True], counts[True, False], counts[False, True]]
+        require(values == list(map(int, printed)), f'Wrong counts for {b} -> {c}')
+        groups = Counter(x[b] for x in states.values())
+        subgroups = Counter((x[b], x[c]) for x in states.values())
+        require(sum(n*(groups[k]-n) for (k,_), n in subgroups.items()) == values[1],
+                'Counterexample formula')
+    require(all({x['pond'], y['pond']} == {'P02', 'P03'} for x, y in pairs
+                if x['Reading'] == y['Reading'] and x['Citation'] != y['Citation']), 'Pond pair')
+    require(sum((x['Water panel'] == y['Water panel']) != (x['Dates'] == y['Dates'])
+                for x, y in pairs) == 1040, 'Single-component reuse count')
+    print('Verified the four opening examples and all five rules by grouping and enumeration.')
+
+
 def verify_note():
     """Compute the table rows from the UI payload without the browser classifier."""
     html=(HERE/'demo.html').read_text(encoding='utf8')
     data=json.loads(html.split('id="evidence">')[1].split('</script>')[0])
+    verify_rules(data)
     days=defaultdict(Counter)
     catches=Counter()
     occupants=defaultdict(set)

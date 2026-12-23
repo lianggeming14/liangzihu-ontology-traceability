@@ -74,7 +74,7 @@ def compile_document(work, stem, engine="pdflatex", bibtex="bibtex"):
             raise ValueError(biblog[-1400:])
         cited = re.findall(r"\\cite\{(\w+)\}", (work/"main.tex").read_text(encoding="utf8"))
         rendered = re.findall(r"\\bibitem\{(\w+)\}", (work/"main.bbl").read_text(encoding="utf8"))
-        if len(rendered)!=12 or rendered!=cited:
+        if len(rendered)!=14 or rendered!=cited:
             raise ValueError(f"Unexpected BibTeX entries {rendered}")
         run(latex)
     run(latex)

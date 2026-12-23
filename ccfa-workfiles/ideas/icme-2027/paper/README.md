@@ -1,10 +1,10 @@
-# 从销售单回到鱼塘 · ICME 2027 英文六稿 · 矢量图与 BibTeX 版
+# 从销售单回到鱼塘 · ICME 2027 英文七稿 · 视觉组件复用审计
 
 **From Sale to Pond: Auditing Visual Evidence for Aquaculture Digital Twins**
 
-[六页匿名主稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [改图前六稿](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/469fbe5aca73ff1e1da5b02e1f9f3e82adce6eff/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [五稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/5181d7ba20e39e9917a1c4d35d0ac939a7d46839/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [四稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/dd36ead11ba55760883cf3209f959c8038396d6a/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
+[六页匿名主稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [六稿矢量版](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/ef605dbc90f99bacca408830352893895c182a0f/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [改图前六稿](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/469fbe5aca73ff1e1da5b02e1f9f3e82adce6eff/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [五稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/5181d7ba20e39e9917a1c4d35d0ac939a7d46839/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [四稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/dd36ead11ba55760883cf3209f959c8038396d6a/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
 
-2026 年 12 月 23 日。沿用六稿的正文与实验结果，更新图 2 和图 3、参考文献与模板，移除致谢。三位模拟评审读的是五稿。未登录会议系统或投稿。
+2026 年 12 月 23 日。七稿用同一批模拟记录解释哪些视觉组件可以共用刷新条件。新增表 5 的五条规则及复算校验，补入 GUI 测试和可视化属性测试两篇文献。沿用六稿的官方模板、三张矢量图和补充材料。上方评审记录对应较早版本。未登录会议系统或投稿。
 
 **[下载完整交付包](From-Sale-to-Pond-ICME2027.zip)** · **[直接导入 Overleaf](overleaf.zip)** · [BibTeX 文献库](refs.bib) · [图 1](water.pdf) · [图 2](figure2.pdf) · [图 3](figure3.pdf)
 
@@ -14,9 +14,9 @@
 
 | 文件 | 用途 | 本地核查 |
 | --- | --- | --- |
-| [from-sale-to-pond.pdf](from-sale-to-pond.pdf) | 常规论文主文件 | 6 页，含图表及 12 条参考文献，匿名作者栏 |
+| [from-sale-to-pond.pdf](from-sale-to-pond.pdf) | 常规论文主文件 | 6 页，含图表及 14 条参考文献，匿名作者栏 |
 | [supplement.zip](supplement.zip) | 补充材料栏单独上传 | 2,177,934 字节。只含下列英文说明和演示，正文第 5.4 节已引用两者 |
-| [cmt.txt](cmt.txt) | 复制第一段标题与第二段摘要至 CMT，留在提交包外 | 142 词摘要与 PDF、LaTeX 逐字核对 |
+| [cmt.txt](cmt.txt) | 复制第一段标题与第二段摘要至 CMT，留在提交包外 | 136 词摘要与 PDF、LaTeX 逐字核对 |
 
 预览补充包中的[一页说明](note.pdf)和[83 秒演示](walkthrough.mp4)。视频为 1920 × 1080，25 帧/秒，H.264，无声，带英文讲解文字。前 64 秒是英文演示页的浏览器画面，光标、标注和高亮用于导读，动作由脚本触发，停留时长供阅读。最后 19 秒按已记录的回放及跨版本检查结果制表，未重演现场作业或把读者端测试时间当作响应性能。
 
@@ -28,7 +28,24 @@
 主稿与补充包均未附仓库、原始运行档案、访问地址、人员或单位信息。研究资料按项目约定公开同步，公开发布的同名版本仍可能被搜索关联。本文档、评审记录和源码只供项目维护使用。
 
 
-## 六稿的两项对照
+## 从销售单确定哪些组件可以保留
+
+在第一张销售单中选择 C13，把光标停在 08:00。下面四个来源都显示 6.01 mg/L。目标画面相同，能保留的旧内容却取决于上一笔选择。
+
+| 原选择 | 同一水质面板 | 同一组显示日期 | 要更新的部分（限这三项） |
+| --- | --- | --- | --- |
+| 第二张销售单的 C13 | 是 | 是 | 追溯栏 |
+| 第一张销售单的 C03 | 是 | 否 | 追溯栏、日期 |
+| 第一张销售单的 C14 | 否 | 是 | 追溯栏、水质面板 |
+| 第一张销售单的 C05 | 否 | 否 | 追溯栏、水质面板、日期 |
+
+重绘比对检查目标界面是否正确。第 4.2–4.3 节从各组件的来源计算这三项中必须更新的最小集合，再检验一条刷新规则适用于哪些选择。以前两行举例，保留水质面板都正确，一并保留日期时只有第一行正确。第二行既给出可接受的面板交换，又能用同一次切换复现日期错误。
+
+表 5 的五条规则来自同一批 56 个销售份额在 08:00 的 3,080 个有向配对。两项都可保留的有 152 对，仅水质面板可保留的有 64 对，仅日期可保留的有 976 对，两项均须更新的有 1,888 对。恰有一项能保留的合计 1,040 对。这里的 976 对由台账计算。表 3 的浏览器回放只注入水质面板、面板连同日期、追溯栏这三种旧内容，另有一次完整重绘作对照。
+
+[提交检查脚本](submission.py)从[演示页](demo.html)提取原有数据，核对引言四个例子，逐对枚举表 5 的结果，并按公式 6 分组复算反例数。表 5 中同读数而出处不同的 72 对覆盖所有销售单在 08:00 的切换。表 2 的 48 个同值错引限定在同单、等重、异塘的份额对，检查各小时，两者口径不同。
+
+## 其他对照
 
 ### 入塘日的小时标记
 
@@ -95,17 +112,17 @@
 
 [结果文件](../transitions.json)同时记录冻结版和修正版。程序移除日期比对与告警，并将履历提示还原到原文，按三稿公开页面的 SHA-256 校验重建结果，随后运行两版。每种规则的误报数均为 0。64 次遗漏涉及 4 对不同在塘登记，56 次旧销售单号涉及 28 次起捕。各行复用了同一批切换。修正后重放属于回归测试，不估计现场发生率。独立的 SVG 平移反例中，08:00 标记横移一格后，屏幕坐标已经改变而本地坐标未动，两版仍判通过。
 
-六稿沿用五稿的区分方式，分别定义了曲线和带光标的面板。同一发布和显示设置下，曲线取决于有序观测序列。面板还要匹配光标小时。例中 C03 的 06:00 为 5.34 mg/L，C13 的 08:00 为 6.01 mg/L。9 月 15 日的起捕时间限定了已售部分的水质窗口，11 月 20 日的离塘日期属于余下鱼群，按事后记录重建。午夜下界来自当日图表的展示选择。
+曲线和带光标的面板各有自己的复用条件。同一发布和显示设置下，曲线取决于有序观测序列。面板还要匹配光标小时。例中 C03 的 06:00 为 5.34 mg/L，C13 的 08:00 为 6.01 mg/L。9 月 15 日的起捕时间限定了已售部分的水质窗口，11 月 20 日的离塘日期属于余下鱼群，按事后记录重建。午夜下界来自当日图表的展示选择。
 
 补充说明将每个起捕日的六口塘按 1 月和 6 月入塘的鱼群拆开。P02 的 C03、C04 分别与 C13 配对，P03 的 C05、C06 分别与 C14 配对。每个鱼群的在塘登记在两次起捕时保持不变，每次起捕供应两张销售单。单日 108 种切换可沿用整组水质，76 种还可沿用日期，两日合计 216 和 152。新增的说明使读者可复算这些计数，未增加样本。
 
 ## 论文与实验对应关系
 
-1. **第 1–3 页**从反例过渡到公式 3、公式 4 和图 3。模拟台账中 172 对同单份额有 8 对共享全部 14 个水质原行。164 对异塘份额中有 42 对在某个时刻读数相同，其中 24 对还恰好等重。销售和新增的 50 笔模拟交易来自不同批次，CAD 候选塘也未与模拟塘按名称合并。
-2. **表 2 和第 5.3 节**保留[原 400 个视图](../replay.json)及 5,600 个光标位置。56 个原始视图与 16 次合法同塘共享通过。328 个构造错误包括整组异塘替换 104 个、图线替换 104 个、同值错引 48 个、跨日替换 56 个、错起捕号 16 个。时间序列只覆盖一处规则模拟场、两个起捕日和 12 条塘日曲线。另做[事后诊断](../spotcheck.json)，六点标记纵坐标、逐时观测编号及起捕编号在原 400 例中足以复现整套判决。单独更改八点折线顶点、标记、来源行号、在塘号或给读数加负号，每种 12 例。简化检查漏掉全部 60 例，修正读数解析后的完整检查全部检出。事后选择的这些错误不用于估计现场发生率。
+1. **第 1–3 页**从反例过渡到公式 3–6 和图 3。模拟台账中 172 对同单份额有 8 对共享全部 14 个水质原行。164 对异塘份额中有 42 对在某个时刻读数相同，其中 24 对还恰好等重。销售和新增的 50 笔模拟交易来自不同批次，CAD 候选塘也未与模拟塘按名称合并。
+2. **表 2 和第 5.3 节**保留[原 400 个视图](../replay.json)及 5,600 个光标位置。56 个原始视图与 16 次合法同塘共享通过。328 个构造错误包括整组异塘替换 104 个、图线替换 104 个、同值错引 48 个、跨日替换 56 个、错起捕号 16 个。时间序列只覆盖一处规则模拟场、两个起捕日和 14 条塘日曲线。另做[事后诊断](../spotcheck.json)，六点标记纵坐标、逐时观测编号及起捕编号在原 400 例中足以复现整套判决。单独更改八点折线顶点、标记、来源行号、在塘号或给读数加负号，每种 12 例。简化检查漏掉全部 60 例，修正读数解析后的完整检查全部检出。事后选择的这些错误不用于估计现场发生率。
 3. **第 5 页表 3 和第 5.4 节**列出 3,080 种切换。它们与表 2 的 400 个视图分开报告，详见上表。
-4. **第 5 页表 4 和第 5.5 节**区分 18 个智能体归档入口与 24 个跨版本塘口入口。前者原版 17/18，失败项为 P05 的关系页。后者在交易导入后，六口塘的来源页全部通过，关系页全部失败。原分片保留 132,133 条入向关系，另附加 210 条。隔离浏览器按实际分片长度分页后，六口塘全部加载。每口塘从含最后一个原始条目的页面查至末页，24 页、247 个来源标识按位置均相符。恢复原版后六个关系页再次失败。六塘共 38 个入向关系块，每塘压缩后 0.75–0.93 MB，解压后 13.69–16.83 MB（十进制，只计响应体）。隔离读取器未部署，未测内存和延迟。
-5. **第 6 页第 5.6 节**对应[入塘日统计脚本](../entry_days.py)及[交互回放检查](../entry_view.py)。8 个不适用的小时条均涉及同一分塘事件。
+4. **第 5 页表 4 和第 5.6 节**区分 18 个智能体归档入口与 24 个跨版本塘口入口。前者原版 17/18，失败项为 P05 的关系页。后者在交易导入后，六口塘的来源页全部通过，关系页全部失败。原分片保留 132,133 条入向关系，另附加 210 条。隔离浏览器按实际分片长度分页后，六口塘全部加载。每口塘从含最后一个原始条目的页面查至末页，24 页、247 个来源标识按位置均相符。恢复原版后六个关系页再次失败。六塘共 38 个入向关系块，每塘压缩后 0.75–0.93 MB，解压后 13.69–16.83 MB（十进制，只计响应体）。隔离读取器未部署，未测内存和延迟。
+5. **第 6 页第 5.5 节**对应[入塘日统计脚本](../entry_days.py)及[交互回放检查](../entry_view.py)。8 个不适用的小时条均涉及同一分塘事件。
 
 ## 证据口径
 
@@ -157,7 +174,7 @@ python -B -X utf8 "$work/pond_views.py" --live --check
 
 使用 [ICME 初稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)链接的 [IEEE SPS v1.1 官方模板](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)。两个类文件和 IEEEtran.bst 与官方 ZIP 字节相同。标题前的导言区与官方示例一致，保留 `\documentclass[10pt]{ieeeconf}` 默认选项。作者字段只填写 Anonymous ICME Submission，没有真实身份。默认模式不自动隐藏后续填入的作者信息，也不显示审稿行号。没有修改类文件、行距、页边距或字体设置。使用 pdfLaTeX 及其 Times 系列默认字体，全部嵌入。
 
-在解压后的源码目录执行以下命令，或直接用 Overleaf 的 pdfLaTeX 编译。主稿使用 12 条 BibTeX 文献。单独重编补充说明时运行两次 `pdflatex note`。
+在解压后的源码目录执行以下命令，或直接用 Overleaf 的 pdfLaTeX 编译。主稿使用 14 条 BibTeX 文献。单独重编补充说明时运行两次 `pdflatex note`。
 
 ```text
 pdflatex main
@@ -182,7 +199,7 @@ python -B -X utf8 "$work/paper/package.py" --check
 
 > OpenAI Codex assisted with literature retrieval and drafting all sections of the manuscript, the supplemental note and the video script. It also generated analysis and plotting code. The three figures in this version were rendered from the project data and check results.
 
-本轮为排版、绘图与打包，未重新运行农业智能体、线上发布、PostgreSQL 实库或现场验证。公开仓库可能暴露项目身份，勿把仓库地址作为匿名材料。
+本轮重跑了原有的销售切换和入塘日浏览器检查，用原始分片在内存 SQLite 中重建销售记录复算表 5。未新增养殖样本，未重新运行农业智能体、线上发布、PostgreSQL 实库或现场验证。公开仓库可能暴露项目身份，勿把仓库地址作为匿名材料。
 
 [常规论文截止日期](https://2027.ieeeicme.org/about/important-dates)为 2026 年 12 月 30 日。按[征稿范围](https://2027.ieeeicme.org/authors/call-for-papers)，优先考虑 Emerging multimedia applications and technologies，正式主题选项需以投稿界面为准。
 
