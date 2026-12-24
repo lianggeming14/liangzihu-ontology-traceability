@@ -43,87 +43,135 @@ def rows(table):
 
 
 def water():
-    # A sale can include multiple grades of the same harvest.
-    groups = {"C13": "P02", "C14": "P03"}
-    allocations = [r for r in rows("harvest_sale_allocations")
-                   if r["sale_id"] == "SALE000001" and r["cohort_id"] in groups]
-    harvests = {r["id"]: r for r in rows("harvests")}
-    times = {harvests[r["harvest_id"]]["occurred_at"] for r in allocations}
-    assert times == {"2025-09-15T14:00:00+08:00"}
-    assert {(r["cohort_id"], r["pond_id"]) for r in allocations} == set(groups.items())
-    cutoff = datetime.fromisoformat(times.pop())
-    samples = {p: {} for p in groups.values()}
-    for r in rows("water_observations"):
-        p = r["pond_id"]
-        if p not in samples or not r["observed_at"].startswith("2025-09-15"):
-            continue
-        t = datetime.fromisoformat(r["observed_at"])
-        if t < cutoff:
-            assert r["quality_flag"] == "generated_valid" and t.hour not in samples[p]
-            assert datetime.fromisoformat(r["recorded_at"]) < cutoff
-            samples[p][t.hour] = (float(r["do_mg_l"]), r["id"])
+    """Plot the two curves and derive all four reuse decisions from the offline replay."""
+    page = (HERE / "demo.html").read_text(encoding="utf8")
+    data = json.loads(page.split('id="evidence">')[1].split('</script>')[0])
+    hour = 8
+    groups = {"P02": ("C03", "C13"), "P03": ("C05", "C14")}
     hours = range(14)
-    assert all(sorted(s) == list(hours) for s in samples.values())
-    assert samples["P02"][8][0] == samples["P03"][8][0] == 6.01
-    fig = plt.figure(figsize=(3.35, 1.98))
-    ax = fig.add_axes([.158, .235, .829, .65])
+    samples = {p: [(float(v), ident) for ident, v, _ in data["water"]["2025-09-15"+p]]
+               for p in groups}
+    assert all(len(seq) == len(hours) for seq in samples.values())
+    for c in ("C13", "C14"):
+        share = data["sales"]["SALE000001"]["groups"][c]
+        assert share["kg"] == "92.410" and c in groups[share["pond"]]
+    assert samples["P02"][hour][1] != samples["P03"][hour][1]
+
+    def bindings(sale, cohort):
+        share = data["sales"][f"SALE{sale:06}"]["groups"][cohort]
+        pond = share["pond"]
+        assert cohort in groups[pond]
+        assert share["at"] == "2025-09-15T14:00" and samples[pond][hour][0] == 6.01
+        series = data["water"][share["at"][:10]+pond]
+        panel = tuple((ident, row) for ident, _, row in series), hour
+        dates = share["start"], share["end"], share["at"]
+        trace = sale, share["harvest"], cohort, share["stay"]
+        return pond, panel, dates, trace
+
+    _, panel, dates, trace = bindings(1, "C13")
+    matrix = []
+    for sale, cohort in [(2, "C13"), (1, "C03"), (1, "C14"), (1, "C05")]:
+        pond, prior_panel, prior_dates, prior_trace = bindings(sale, cohort)
+        assert prior_trace != trace
+        entry = {"2025-06-15": "15 Jun", "2025-01-10": "10 Jan"}[prior_dates[0]]
+        matrix.append((f"S{sale}", cohort, pond, entry, prior_panel == panel, prior_dates == dates))
+    assert [row[-2:] for row in matrix] == [
+        (True, True), (True, False), (False, True), (False, False)]
+
+    width, height = 249, 191
+    fig = plt.figure(figsize=(width/72, height/72))
+    ax = fig.add_axes([30/width, 99/height, 216/width, 79/height])
     ax.set(xlim=(-.25, 13.25), ylim=(4.92, 7.67), xticks=[0, 2, 4, 6, 8, 10, 12, 13],
            yticks=[5, 5.5, 6, 6.5, 7, 7.5])
     ax.set_xticklabels([f"{int(x):02d}" for x in ax.get_xticks()])
-    ax.tick_params(length=2, width=.55, pad=2)
-    ax.set_xlabel("Hour on 15 Sep 2025 (UTC+8)", labelpad=2.5)
-    ax.set_ylabel("Dissolved oxygen (mg/L)", labelpad=2)
+    ax.tick_params(length=2, width=.55, pad=1.7)
+    ax.set_xlabel("Hour on 15 Sep 2025 (UTC+8)", labelpad=1.8)
+    ax.set_ylabel("Dissolved oxygen (mg/L)", labelpad=3.6, fontsize=8)
     ax.grid(axis="y", color=GRID, lw=.4)
     ax.set_axisbelow(True)
-    for x in [6, 8]:
+    for x in [6, hour]:
         ax.axvline(x, color="#849aa2", lw=.6, ls=(0, (2, 2)))
-    for (cohort, pond), col, line, mark in zip(groups.items(), [GREEN, RUST],
-                                              ["-", "--"], ["o", "^"]):
-        ax.plot(hours, [samples[pond][h][0] for h in hours], line, c=col, lw=1.25,
-                marker=mark, ms=3.6, mec=col, mew=.8, mfc="white", label=cohort+" / "+pond)
+    for (pond, cohorts), col, line, mark in zip(groups.items(), [GREEN, RUST],
+                                               ["-", "--"], ["o", "^"]):
+        ax.plot(hours, [samples[pond][h][0] for h in hours], line, c=col, lw=1.15,
+                marker=mark, ms=3.3, mec=col, mew=.8, mfc="white",
+                label=pond+"  ("+", ".join(cohorts)+")")
     white = dict(fc="white", ec="none", pad=.15)
-    for p, y, col in [("P02", 6.89, GREEN), ("P03", 6.55, RUST)]:
+    for p, y, col in [("P02", 6.89, GREEN), ("P03", 6.53, RUST)]:
         ax.text(4.54, y, f"{p}  {samples[p][6][0]:.2f}", color=col, ha="right", va="center", bbox=white)
-    ax.text(4.54, 7.24, "06:00", ha="right", va="center")
+    ax.text(4.54, 7.25, "06:00", ha="right", va="center")
     ax.plot([4.78, 6], [6.89, 5.70], color=INK, lw=.6)
-    ax.scatter([8], [6.01], s=23, facecolor="white", edgecolor=INK, lw=1, zorder=5)
-    ax.plot([8, 8.88], [6.01, 5.63], color=INK, lw=.6)
-    ax.text(9, 5.63, "08:00   6.01", va="center", bbox=white)
-    for p, y, col in [("P02", 5.35, GREEN), ("P03", 5.08, RUST)]:
-        ax.text(9, y, samples[p][8][1], color=col, va="center", fontsize=7.5, bbox=white)
-    fig.legend(loc="upper center", bbox_to_anchor=(.535, 1.026), ncol=2, handlelength=2.5)
+    ax.scatter([hour], [6.01], s=23, facecolor="white", edgecolor=INK, lw=1, zorder=5)
+    ax.plot([hour, 8.72, 9.33], [6.01, 5.72, 5.72], color=INK, lw=.6)
+    ax.text(9.48, 5.72, "08:00   6.01", va="center", bbox=white)
+    for p, y, col in [("P02", 5.41, GREEN), ("P03", 5.1, RUST)]:
+        ax.text(9.48, y, samples[p][hour][1], color=col, va="center", fontsize=7.7, bbox=white)
+    fig.legend(loc="upper center", bbox_to_anchor=(.535, 1.022), ncol=2, handlelength=2.5)
+
+    # The two highlighted columns encode independent decisions at the same hour.
+    grid = fig.add_axes([0, 0, 1, 71/height])
+    grid.axis("off")
+    grid.set(xlim=(0, width), ylim=(0, 71))
+    edges = [0, 31, 72, 105, 153, 201, width]
+
+    def field(x1, x2, y, text, bg, fg=INK, size=8):
+        grid.add_patch(Rectangle((x1, y), x2-x1, 11.7, fc=bg, ec="none"))
+        grid.text((x1+x2)/2, y+5.75, text, ha="center", va="center", color=fg, fontsize=size)
+
+    field(0, edges[4], 59, "Previous selection", INK, "white", 8.4)
+    field(edges[4], width, 59, "Switch to S1 / C13", INK, "white", 8.4)
+    for j, title in enumerate(["Sale", "Cohort", "Pond", "Entry date", "Water", "Dates"]):
+        field(edges[j], edges[j+1], 47.3, title, "#E8EFF2")
+    for i, record in enumerate(matrix):
+        for j, value in enumerate(record):
+            if j < 4:
+                text, bg, fg = value, ("white" if i % 2 == 0 else "#F3F7F8"), INK
+            elif value:
+                text, bg, fg = "Keep", "#E3F3EF", GREEN
+            else:
+                text, bg, fg = "Update", "#FCECE6", RUST
+            field(edges[j], edges[j+1], 47.3-11.7*(i+1), text, bg, fg)
+    grid.plot([edges[4]]*2, [.5, 59], lw=.65, c="#A2B7BF")
+    grid.plot([edges[4]]*2, [61, 68.7], lw=.65, c="white")
+    for i in range(1, 4):
+        grid.plot([edges[4], width], [47.3-11.7*i]*2, lw=.55, c="white")
+    grid.plot([0, width], [.5, .5], lw=.65, c=INK)
     save(fig, "water.pdf")
 
 
 def entry():
-    """Plot the hourly pond readings and the two occupancy strips in Fig. 2."""
+    """Plot the complete pond day above the two registered intervals in Fig. 4."""
     data = json.loads((HERE.parent / "entry_days.json").read_bytes())
     d, = [r for r in data["days"] if (r["pond"], r["day"]) == ("P03", "2025-06-15")]
     stays = {s["cohort"]: s["hours"] for s in d["stays"]}
     xs = range(24)
     assert stays["C06"] == list(xs) and stays["C14"] == list(range(11, 24))
-    fig = plt.figure(figsize=(1.88, 1.11))
-    ax = fig.add_axes([.193, .50, .74, .31])
-    ax.text(0, 1.18, "Pond oxygen (mg/L)", transform=ax.transAxes, fontsize=8)
-    ax.set_xlim(-.5, 23.5)
-    ax.set_ylim(min(d["oxygen"])-.2, max(d["oxygen"])+.2)
-    ticks = [int(np.ceil(min(d["oxygen"]))), int(np.floor(max(d["oxygen"])))]
-    ax.set_yticks(sorted(set(ticks)))
-    ax.tick_params(axis="y", length=2, pad=1.8, labelsize=7.6)
-    ax.set_xticks([])
-    ax.plot(xs, d["oxygen"], color=INK, lw=1.05)
-    ax.axvline(11, color=RUST, lw=.8, ls=(0, (2, 1.5)))
-    ax.scatter([11], [d["oxygen"][11]], color=RUST, s=9, zorder=4)
-    hours = fig.add_axes([.193, .15, .74, .29])
-    hours.set(xlim=(-.5, 23.5), ylim=(0, 2), yticks=[1.5,.5], xticks=[0, 11, 23])
-    hours.set_yticklabels(["C06", "C14"])
-    hours.set_xticklabels(["00", "11", "23"])
-    hours.tick_params(length=0, pad=1.5, labelsize=7.8)
+    assert len(d["oxygen"]) == 24 and all(5 < y < 8 for y in d["oxygen"])
+    fig = plt.figure(figsize=(249/72, 111/72))
+    ax = fig.add_axes([.108, .371, .87, .474])
+    fig.text(.006, .912, "Dissolved oxygen (mg/L)", fontsize=8.6)
+    fig.text(.976, .912, "P03   /   15 Jun 2025", fontsize=8.6, ha="right")
+    ax.set(xlim=(-.5, 23.5), ylim=(4.9,8.1), yticks=[5,6,7,8], xticks=[])
+    ax.tick_params(axis="y", length=2, pad=2.1, labelsize=7.8)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=GRID, lw=.42)
+    ax.plot(xs, d["oxygen"], color=INK, lw=1.22, marker="o",
+            mfc="white", ms=3.2, mew=.86)
+    start = min(stays["C14"])
+    ax.axvline(start, color=RUST, lw=.88, ls=(0, (2, 1.5)))
+    ax.scatter([start],[d["oxygen"][start]], color=RUST, s=14, zorder=4)
+    hours = fig.add_axes([.108, .128, .87, .218])
+    ticks = [0,4,8,11,15,19,23]
+    hours.set(xlim=(-.5, 23.5), ylim=(0,2), yticks=[1.5,.5], xticks=ticks)
+    hours.set_yticklabels(["C06","C14"])
+    hours.set_xticklabels([f"{t:02d}" for t in ticks])
+    hours.tick_params(length=0, pad=2, labelsize=8)
+    hours.get_xticklabels()[ticks.index(start)].set_color(RUST)
     for side in hours.spines.values():
         side.set_visible(False)
     for j,name in enumerate(["C14", "C06"]):
         for h in xs:
-            hours.add_patch(Rectangle((h-.417,j+.14),.834,.72,
+            hours.add_patch(Rectangle((h-.458,j+.105),.916,.79,
                                       fc=GREEN if h in stays[name] else GRID, ec="none"))
     save(fig, "entry.pdf")
 

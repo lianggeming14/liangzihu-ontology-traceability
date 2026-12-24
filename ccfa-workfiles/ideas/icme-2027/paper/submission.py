@@ -23,7 +23,7 @@ ROOT = HERE.parent
 MOVIE = "walkthrough.mp4"
 NOTE = "note.pdf"
 MAIN = "from-sale-to-pond.pdf"
-TITLE = "From Sale to Pond: Auditing Visual Evidence for Aquaculture Digital Twins"
+TITLE = "From Sale to Pond: Auditing Visual Component Reuse in Aquaculture Digital Twins"
 REVIEW = "Anonymous ICME Submission"
 # A targeted local check, not a substitute for visual review.
 PRIVATE = re.compile(r"[\w.-]+@[\w.-]+\.\w+|https?://|github|localhost|127\.0\.0\.1|"
@@ -62,7 +62,7 @@ def pdf_checks(filename, pages):
             require(abstract==source and 100<=len(source.split())<=150,'Source/PDF abstract mismatch')
             db = (HERE/'refs.bib').read_text(encoding='utf8')
             cited=re.findall(r'\\cite\{(\w+)\}',tex)
-            require(len(set(cited))==14 and cited==re.findall(r'@\w+\{(\w+),',db)
+            require(len(set(cited))==12 and cited==re.findall(r'@\w+\{(\w+),',db)
                     and r'\bibliography{refs}' in tex and r'\bibliographystyle{IEEEtran}' in tex,
                     'Check BibTeX keys and style')
             require('acknowledg' not in text.lower() and 'References' in text, 'Review end matter')
@@ -75,7 +75,7 @@ def pdf_checks(filename, pages):
 
 
 def verify_rules(data):
-    """Recount Table 5 and the four routes in the introduction from the ledger extract."""
+    """Recount Table 2 and the four routes in Fig. 1 from the ledger extract."""
     states = {}
     for sale, invoice in data['sales'].items():
         for cohort, g in invoice['groups'].items():

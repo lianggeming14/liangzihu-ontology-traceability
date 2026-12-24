@@ -28,7 +28,7 @@ To rebuild the manuscript, open the source directory and run
     pdflatex main
     pdflatex main
 To build the supplemental note, run pdflatex note twice.
-All three figures are standalone vector PDFs in source.
+All four figures are standalone vector PDFs in source.
 The original SPS v1.1 classes and IEEEtran.bst are included.
 
 Only the manuscript and the separate supplement are intended for review.

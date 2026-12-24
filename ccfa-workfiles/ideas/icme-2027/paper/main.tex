@@ -36,7 +36,7 @@
 \newcommand{\RR}{\mathbb{R}}
 
 % Title
-\title{From Sale to Pond: Auditing Visual Evidence\texorpdfstring{\\}{ }for Aquaculture Digital Twins}
+\title{From Sale to Pond: Auditing Visual Component Reuse\texorpdfstring{\\}{ }in Aquaculture Digital Twins}
 
 % Authors:
 % Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
@@ -54,84 +54,64 @@
 \maketitle
 
 \begin{abstract}
-Two fish cohorts can share every point on a water chart yet enter the pond months apart. Can a dashboard keep the dates whenever it keeps the chart? We audit such rules by tracing visual components through an aquaculture ontology to the records that support them. For each switch we derive the smallest set of components that must refresh under these bindings. A counterexample yields two tests on the same switch, one valid exchange and one faulty exchange. On a simulated farm, 216 of 3,080 switches preserved the water panel. Of these, 64 required a new entry date. Our original inspector accepted all 64 stale dates in controlled replay. On entry days, eight of 24 exchanges added or omitted eleven hours of registered occupancy. Links from sales and archived agent queries exposed six inaccessible pond views.
+Two fish cohorts can share an entire oxygen curve yet have entered the pond five months apart. When a buyer switches between them, can the dashboard keep the dates beneath the curve? We introduce Visual Component Reuse Auditing (VCRA) for aquaculture digital twins. VCRA traces the marks, citations and dates to their source records and derives the smallest set of components that must change under those bindings. It tests a shared refresh rule by pairing a valid exchange with one that violates the rule on the same switch. Of 3,080 switches on a simulated farm, 1,040 required different decisions for the water panel and its dates. Among the 216 switches that preserved the panel, VCRA distinguished 152 valid joint exchanges from 64 incorrect entry dates that the original inspector accepted in controlled replay.
 \end{abstract}
 
 \section{Introduction}
-A receiver inspecting a shipment of Wuchang bream selects the 92.410\,kg from cohort C13. At 08:00 on the morning of the catch, the dashboard shows 6.01\,mg/L of dissolved oxygen. The previous selection showed exactly the same value. How much of the display can the receiver still trust?
+How can an accurate oxygen chart add five months to a cohort's recorded stay in a pond? A buyer inspecting a shipment of Wuchang bream switches between two cohorts. Both were caught in the same pond on September 15. Every point on the morning chart applies to both. Cohort C03 entered on January 10 and cohort C13 on June 15. Keeping the date beneath the chart would give the second cohort a history that began before it arrived.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{water.pdf}
-\caption{C13 and C14 each contribute 92.410\,kg. Their ponds have different oxygen readings at 06:00. At 08:00 the values coincide, but the records differ. Both catches occurred at 14:00.}
+\caption{Four switches to C13 on the first invoice. C denotes a cohort, P a pond, and S1 and S2 the two sales. Each switch preserves the 08:00 reading of 6.01\,mg/L and requires a new transaction trace. The water panel and dates have four distinct reuse patterns.}
 \label{fig:water}
 \end{figure}
 
-In this simulated shipment, C13 and C14 came from a single stock split. They contributed the same weight and entered their respective ponds on June 15. Switching from C14 to C13 preserves the dates printed under the chart. The water panel must change. The two ponds happen to agree at 08:00, and the citation now needs to point to a different observation (Fig.~\ref{fig:water}).
+Now consider the switch from C14 to C13 in Fig.~\ref{fig:water}. The two cohorts entered different ponds on the same day after a stock split. Each contributed 92.410\,kg to the shipment. Even the oxygen readings agree at 08:00. This time the dates can stay, but the chart and the citation under the cursor belong to another pond.
 
-Switching from C03 gives the opposite answer. C03 lived alongside C13 in pond P02, so every point on the chart still applies. Keeping the January 10 entry date of C03 would add five months to C13's stay. C05 entered the other pond in January, so switching from C05 requires both updates. A second invoice for the same catch of C13 allows both components to stay. All four routes end at the same screen, and all four start at 6.01\,mg/L.
+A farm digital twin~\cite{verdouw} brings together records with different scopes. An oxygen sample describes a pond at an instant. A stay relates a cohort to that pond over an interval. A sale may cover only part of a catch. On screen these records appear as a single chart with a legend, a citation and a few dates. Which parts still describe the fish when the selection changes?
 
-A regression test can compare that screen with a fresh rendering of C13. The designer of a farm digital twin~\cite{verdouw} faces an earlier decision. Can the client keep the dates whenever it keeps the chart? Even a client that redraws everything correctly on every switch leaves this design question open.
+A reference rendering can tell us whether the buyer sees the right screen. A designer deciding which parts to refresh needs a rule that works across selections. A client that always redraws the screen and one that keeps every eligible component can produce identical results. The design question remains open even if both pass every comparison.
 
-We introduce a \emph{visual component reuse audit}. It traces each component through the farm ontology to the records that justify its contents. For a given switch we derive the smallest set of components that must change. Across switches we test proposed rules for refreshing components together. For a chart and its footer, each counterexample yields a pair of tests that differ only in whether the footer stays.
-
-We implement the audit in a system that follows fish from sale allocations back to pond observations. In controlled replay our original inspector accepted 64 incorrect dates across four pairs of stays. We also follow the links that let buyers and investigators inspect the underlying records. An import preserved every original resolved relationship yet left all six ponds' relationship views inaccessible.
+We introduce \emph{Visual Component Reuse Auditing} (VCRA). Suppose the client keeps the dates whenever it can keep the water panel. VCRA finds the records that invalidate this rule. On the same switch it constructs a valid exchange and a second exchange that differs in exactly one component. Here the disputed date changes while every point and citation stays fixed.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figure2.pdf}
-\caption{Two routes to P03. A sale of C14 and an archived query about C005 in sale S024 reach the same pond record. At right, the June 15 curve describes the pond all day. Dark cells mark the hours when the register places C06 and C14 there. C14 entered at 11:00 local time.}
+\caption{VCRA follows a switch from C03 to C13 in sale S1. Both catches use the same 14 observations. The matrix shows all six shares for pond P02 on September 15, grouped by entry month. Rows are sources and columns are targets. The outlined cell selects the pair replayed at right. Both copies cite the same sample. Only the second assigns C13 an entry date in January.}
 \label{fig:system}
 \end{figure*}
 
+We make three contributions.
+\begin{itemize}
+\item We formulate component reuse as a question of evidence attribution. The farm ontology supplies separate bindings for plotted marks, source citations and temporal annotations.
+\item VCRA derives the minimum refresh set under these bindings and generates paired tests that isolate where a proposed rule fails.
+\item We implement VCRA in an aquaculture digital twin and evaluate it on two views. The audit exposes errors in both printed dates on catch days and graphical occupancy annotations on entry days.
+\end{itemize}
+
 \section{Related Work}
-\textbf{Agricultural information systems.}
-AquaGraph links sensors, assets and operations and discusses tracing fish through splits and merges~\cite{aquagraph}. Persson et al.~\cite{salmon} excluded mixed, split or terminated groups from part of a salmon mortality study. We address the identity of fish sold by following each allocation to its harvest. AgriAgent~\cite{agri} uses tools to manage simulated crops. We examine which records a reader can reopen after an agent lookup.
+\textbf{Aquaculture traceability.}
+In a farmed salmon supply chain, Karlsen et al.~\cite{karlsen} show how the intended use of a record affects the appropriate batch size for traceability. AquaGraph links sensors and operations and considers how to trace fish through splits and merges~\cite{aquagraph}. Even a precise batch identifier leaves a second question. A buyer selects a group of fish, while a probe measures pond water. The SOSA ontology relates an observation to the feature it describes and its time of applicability~\cite{sosa}. We use the intervening stay to determine which observations can support a visual history of the selected fish.
 
 \textbf{Coordinated views and provenance.}
-Lineage identifies the inputs behind a mark~\cite{provenance}. Qu and Hullman~\cite{qu} study consistency of visual encodings. DIEL~\cite{diel} uses event histories to coordinate asynchronous responses. Transactional Panorama~\cite{panorama} studies whether views show the same data version during refresh. MV-Bench~\cite{mv} evaluates data binding and interaction. Our question arises even within one version. Which selections can inherit a particular mark together with its supporting citation?
+Lineage identifies the data behind an interactive mark~\cite{provenance}. Reactive Vega~\cite{vega} connects input data, scene elements and interaction events in a streaming dataflow graph. Qu and Hullman~\cite{qu} examine when coordinated views should use consistent encodings. DIEL~\cite{diel} records event histories for asynchronous interaction, and Transactional Panorama~\cite{panorama} studies consistency across versions during refresh. Our question arises even within one version. Two observations can place a marker at the same coordinates while their citations lead to different records. Which selections can inherit the mark together with its citation?
 
-\textbf{Multimedia authoring and testing.}
-Auto-Slides~\cite{slides} checks presentation plans against a paper. DataMagic~\cite{magic} coordinates charts and narration. McNutt et al.~\cite{mirages} apply metamorphic testing to charts by varying data and visual specifications. We hold both fixed and vary the selection. GUI test oracles compare object properties with expected values after an action~\cite{memon}. Stegmaier et al.~\cite{stegmaier} compare renderings under paired parameter settings. Here the object of the test is a rule for carrying evidence across selections. We derive its counterexamples from the component bindings before either view is rendered.
+\textbf{Visualization testing.}
+GUI test oracles check object properties after an action~\cite{memon}. Property-based tests compare renderings under paired parameter settings~\cite{stegmaier}. McNutt et al.~\cite{mirages} vary data and visual specifications to expose misleading charts. We hold both fixed and vary the selection. The distinguishing step in VCRA is to derive the expected agreement of each component from its source records. This lets us test a proposed reuse rule before rendering either view and choose pairs on which to challenge its implementation.
 
-\section{The Farm Evidence System}
+\section{Problem and Framework Overview}
 \label{sec:system}
-Figure~\ref{fig:system} follows a receiver inspecting a sale and an investigator reviewing a recorded tool result. Both can reach the same pond while referring to different fish. We identify a destination by its publication version, object identifier (IRI) and requested view.
+\textbf{What follows a sale?}
+A buyer selects the portion of an invoice supplied by one cohort. We call this a \emph{share}. The first invoice in our example covers 3,648.207\,kg from eight cohorts in six ponds. Its two grades each include fish from every pond. To recover the history of one share, we follow its allocations to the catch and use the cohort, pond and catch time to find the corresponding stay.
 
-PostgreSQL stores farm records, PostGIS holds geometry and Fuseki serves typed RDF relationships. The publisher checks imports and validates the graph with SHACL. We audit the published data and the views that readers can open.
+These relations give a visual component its meaning. For example, the farm ontology distinguishes the origin and destination of a transfer even when both objects are ponds. The destination determines where to look for subsequent measurements. The recorded entry time determines when those measurements begin to describe the fish.
 
-\subsection{What a selection identifies}
-The map divides overlapping polygons into disjoint display faces. Clicking a face selects a set of candidate IRIs. Two pond records share a face of 9,639.69\,m$^2$. Choosing by draw order would hide one. The five spatial pond candidates remain separate from the six simulated ledger ponds.
+\textbf{What can a client keep?}
+A selection state $x=(q,i)$ consists of share $q$ and cursor hour $i$. A component is an independently replaceable part of the view, such as the water panel, the date footer or the bar of transaction identifiers. Fix the publication, language, time zone, layout and scales. Given a switch from $x$ to $x'$, we ask which components in the old view still carry the evidence required by $x'$. Across switches, can the decision for one component govern another?
 
-A graph edge groups triples by source class, predicate and target class. Users can expand it to inspect instance pairs and their sources. A transfer allocation, for example, points to P01 as its origin and P02 as its destination. Only the predicate distinguishes the roles. The browser separates schema edges from observed relationships.
+\textbf{VCRA workflow.}
+Figure~\ref{fig:system} follows a switch between two shares of the same invoice. The designer specifies the component boundaries, the paths through the ontology and the proposed rule. VCRA uses these paths to bind each component to a key, compares the keys to locate changes, and groups selections to find exceptions to the rule. A browser replay then compares two deliveries of the same prior panel, one with its dates and one without. The expected outcomes come from the ledger, independently of the displayed fields.
 
-\subsection{Two time scales}
-The event time determines which measurements apply. The publication version determines what a reader can retrieve. For example, all 4,111 simulated feeding events link to measurements sampled at feeding time. The farm recorded them one minute later, so the link documents conditions retrospectively.
-
-The offline replay uses eight simulated sales from a 66-table ledger. The first sale alone covers 3,648.207\,kg from eight cohorts in six ponds. The earlier browser release exposes its graph and the CAD candidates. The next adds 50 simulated transactions linked to the same six ponds. It has 199 classes and 181,839 instances across seven graphs. The agent archive refers to this later release.
-
-\section{Auditing Visual Component Reuse}
-\subsection{From a share to eligible observations}
-Let $a$ be a unique allocation row with sale $s(a)$, harvest $h(a)$, and allocated net mass $m(a)$. A harvest identifies the cohort $c(h)$, pond $p(h)$, and catch time $t(h)$. For a selection $q=(s,c)$ we compute the mass of the cohort share as
-\begin{equation}
- A_q=\{a:s(a)=s,\ c(h(a))=c\},\quad
- M_q=\sum_{a\in A_q}m(a).
-\end{equation}
-Each allocation contributes once. We audit shares with a single harvest. A cohort caught twice would require a separate window for each catch.
-
-Each of the fourteen sale items specifies a grade and draws fish from all six ponds. The allocations identify the catch, which tells us where to look up the cohort's stay.
-
-A cohort enters a pond at $b$ and leaves at $e$. A valid catch time $t=t(h)$ satisfies $b\leq t\leq e$. The fish must have been present when the water was sampled. Our chart also restricts the history to the catch day, starting at local midnight $d(t)$ (UTC+8). For a measurement $w$ taken at $t(w)$, we use
-\begin{align}
- W(h)=\{w:\ &p(w)=p(h),\ \mathrm{context}(w)=\mathrm{pond},\nonumber\\
-             &\max(b,d(t))\leq t(w)<\min(t,e)\}.
- \label{eq:window}
-\end{align}
-A final catch can coincide with departure. The strict upper bound excludes measurements at or after the catch, even if some fish remain. The midnight cutoff is a display choice. Earlier records can still describe the cohort's history.
-
-The first sale allocates 58.577 and 33.833\,kg of C13 across two grades, compared with 59.279 and 33.131\,kg of C14. Both catches occurred on September 15. The November 20 departure in the footer applies to the remaining stock.
-
-\subsection{Which components must change?}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figure3.pdf}
@@ -139,84 +119,118 @@ The first sale allocates 58.577 and 33.833\,kg of C13 across two grades, compare
 \label{fig:interface}
 \end{figure*}
 
-Let $x=(q,i)$ denote a share at cursor hour $i$. Fix the publication, language, time zone, layout and scales. The designer specifies a key $K_C(x)$ for each component $C$. We compute it by following ontology paths through the ledger. A clean component is reusable exactly when its keys agree under these bindings.
-
-For the trace bar, the allocation gives the sale and harvest IDs. The harvest and occupancy register supply the cohort and stay IDs. These four IDs form $H_q$. The footer prints the entry and departure dates and the catch time, denoted by $D_q$. Two different stays can have the same printed dates.
-
-For the chart, Eq.~\eqref{eq:window} gives an ordered sequence $\mathbf{R}_q$ of observation IDs and source rows. The curve uses $\mathbf{R}_q$ and the water panel uses $(\mathbf{R}_q,i)$, since it also cites the observation under the cursor. At fixed $i$, write $R$ for that reference and $Y$ for its reading. For two selections with harvests $h$ and $h'$,
+\section{Visual Component Reuse Auditing}
+\subsection{Binding components to the farm records}
+Let $s(a)$, $h(a)$ and $m(a)$ denote the sale, harvest and net mass of allocation $a$. A harvest $h$ identifies a cohort $c(h)$, pond $p(h)$ and catch time $t(h)$. For a share $q=(s,c)$ the allocations and total mass are
 \begin{equation}
- H=H'\ \Rightarrow\ h=h'\ \Rightarrow\
- R=R'\ \Rightarrow\ Y=Y'.
+ A_q=\{a:s(a)=s,\ c(h(a))=c\},\quad
+ M_q=\sum_{a\in A_q}m(a).
+ \label{eq:mass}
+\end{equation}
+Each allocation contributes once. The audited shares each refer to one harvest. A share spanning several catches would require a window for each catch.
+
+The two grades of C13 on the first invoice contribute 58.577 and 33.833\,kg (Fig.~\ref{fig:interface}a). The corresponding amounts for C14 are 59.279 and 33.131\,kg. The totals agree to the gram, yet the allocation paths lead to different ponds.
+
+For a stay beginning at $b$ and ending at $e$, the catch time $t=t(h)$ satisfies $b\leq t\leq e$. Let $d(t)$ denote local midnight on the catch day (UTC+8). For each observation $w$ from the catch day, we require that the fish were present at sampling time $t(w)$ and that sampling preceded the catch. This gives
+\begin{align}
+ W(h)=\{w:\ &p(w)=p(h),\ \mathrm{context}(w)=\mathrm{pond},\nonumber\\
+             &\max(b,d(t))\leq t(w)<\min(t,e)\}.
+ \label{eq:window}
+\end{align}
+The two time bounds have different purposes. Midnight limits the display to one day. The catch ends the history of the sold portion even when the remaining stock stays in the pond. In the example the first catch occurred on September 15, while the register records departure on November 20. The completed stay explains the dates a buyer sees in retrospect.
+
+\begin{table}[t]
+\centering
+\caption{Evidence keys at a fixed publication and display setting. The curve, reading and citation are also checked separately when testing a partial update of the water panel.}
+\label{tab:keys}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Component & Required agreement\\
+\midrule
+Curve & Ordered observation references\\
+Cursor reading & Hour, oxygen value and unit\\
+Citation & Observation ID and source row\\
+Water panel & Curve references and cursor hour\\
+Date footer & Entry, departure and catch times as shown\\
+Trace bar & Sale, harvest, cohort and stay IDs\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{The minimum refresh set}
+For component $C$, a key $K_C(x)$ specifies what must agree for reuse. Table~\ref{tab:keys} distinguishes the identities behind a curve from the values printed beside it. Sorting Eq.~\eqref{eq:window} by time yields the reference sequence $\mathbf{R}_q$. Each reference comprises an observation ID and a source row. The complete water panel binds to $(\mathbf{R}_q,i)$ because moving the cursor also changes the selected reference. The footer binds to the printed dates, so different stays can have identical footers.
+
+At a fixed hour, let $H$ denote the trace tuple, $h$ the harvest, $R$ the reference under the cursor and $Y$ its reading. Primes denote the second selection. The ontology paths give
+\begin{equation}
+ H=H'\ \Rightarrow\ h=h'\ \Rightarrow\ R=R'\ \Rightarrow\ Y=Y'.
  \label{eq:reuse}
 \end{equation}
-Each converse fails. Two invoices share a harvest (Fig.~\ref{fig:interface}a), C03 and C13 share records across harvests, and C13 and C14 share a reading across records (Fig.~\ref{fig:interface}b).
+Each converse fails. Two invoices share one harvest. Two harvests from the same pond share observations. Observations from different ponds can have equal values.
 
-Given independently replaceable components, refresh a subset $S$ of a clean view of $x$ from a clean view of $x'$. The smallest sufficient set is
+Start with a correct view of $x$ and replace a subset $S$ of its components with clean components from $x'$. Under the specified bindings, a component can stay exactly when its keys agree. The unique minimum refresh set is therefore
 \begin{equation}
  \Delta(x,x')=\{C:K_C(x)\ne K_C(x')\}.
  \label{eq:delta}
 \end{equation}
-Leaving out any member of $\Delta$ retains a binding that fails at the target. Every component outside $\Delta$ already has the required binding. Thus $S$ suffices exactly when $\Delta\subseteq S$. For the water panel, dates and trace bar in Fig.~\ref{fig:interface}, switching from C03 to C13 at 08:00 puts just the dates and trace bar in $\Delta$. Moving the cursor from 06:00 on C03 to 08:00 on C13 preserves the curve. Keeping the entire panel would leave 5.34\,mg/L and its citation in place of 6.01\,mg/L and the 08:00 citation.
+Omitting any member leaves an incorrect binding. Every component outside $\Delta$ already has the required binding. Thus $S$ suffices exactly when $\Delta\subseteq S$. This minimum depends on the chosen component boundaries.
 
-\subsection{Testing a shared refresh rule}
-Suppose the client keeps $C$ whenever it can keep $B$. For the audited set of states $X$, define the directed exchanges
+Consider the three independently replaced units in Fig.~\ref{fig:system}. Switching from C03 to C13 at 08:00 puts the dates and trace bar in $\Delta$. If the switch also moves the cursor from 06:00 to 08:00, the panel joins $\Delta$. Its curve still applies, but the readout must change from 5.34 to 6.01\,mg/L and the citation must move to the 08:00 sample.
+
+\subsection{Generating counterexamples to a reuse rule}
+Suppose a client keeps $C$ whenever $B$ agrees. Over a finite set of audited states $X$, define the directed reuse relation
 \begin{equation}
  E_C=\{(x,x')\in X^2:x\ne x',\ K_C(x)=K_C(x')\}.
  \label{eq:component}
 \end{equation}
-The rule is safe on $X$ exactly when $E_B\subseteq E_C$, the functional dependency $K_B\to K_C$. Group states by $K_B$, then split each group by $K_C$. If group $b$ has $n_b$ members and subgroup $(b,c)$ has $n_{bc}$, the number of counterexamples is
+The rule is safe on $X$ exactly when $E_B\subseteq E_C$. This is the functional dependency $K_B\to K_C$. Group the states by $K_B$ and partition each group by $K_C$. If group $b$ contains $n_b$ states and subgroup $(b,c)$ contains $n_{bc}$, then
 \begin{equation}
  |E_B\setminus E_C|=\sum_{b,c} n_{bc}(n_b-n_{bc}).
  \label{eq:count}
 \end{equation}
-For each source, exactly $n_b-n_{bc}$ targets agree on $B$ and disagree on $C$. Reversing the keys counts opportunities lost if the client also refreshes $C$ every time $B$ changes.
+For each source in a subgroup, exactly $n_b-n_{bc}$ targets agree on $B$ and disagree on $C$. Reversing the keys counts valid opportunities forgone if the client also refreshes $C$ every time $B$ changes.
 
-For two independently replaceable components, each split yields matched tests. Choose a pair across subgroups and copy $B$ into a clean target. Then repeat the same switch and copy both $B$ and $C$. The first copy preserves the evidence. The second introduces exactly one incorrect component. Pairs within a subgroup supply controls in which both copies are legal. In Fig.~\ref{fig:interface}b, the two C03 copies agree down to the cited source row. Only the second assigns the January entry date to C13.
+Figure~\ref{fig:system} illustrates the construction. The six shares have one water panel and two entry dates. Four shares belong to January entrants and two to June entrants. All $6\cdot5=30$ directed switches preserve the panel. The two diagonal blocks contain $4\cdot3+2\cdot1=14$ switches that preserve both components. The other 16 give counterexamples in both directions between the entry groups.
 
-A client that redraws everything and one that refreshes only $\Delta$ can both match a reference rendering on every switch. The audit tells us which updates the second client may omit and on which switches one further omission changes the evidence.
+\textbf{When a client must refresh a group.}
+Suppose the client replaces two components as a unit. For such a client the most permissive safe rule is equality of the joint key $(K_B,K_C)$. Its reuse relation is $E_B\cap E_C$. Indeed, any grouping that admits one more pair also admits a disagreement on at least one required binding. This gives the designer two choices for the six shares. Keeping the panel and dates together permits 14 complete exchanges. Splitting the dates off permits another 16 panel exchanges without relaxing any evidence requirement.
 
-\subsection{Checking what the browser displays}
-The client indexes observations by pond and date. The builder reconciles allocations with saleable mass and invoice totals, checks occupancy and context, and rejects incomplete windows and duplicate samples. The inspector reconstructs the expected fields from the requested selection and hour.
+\textbf{Paired replay.}
+For each counterexample with independently replaceable components, VCRA copies $B$ into a clean target and then repeats the switch copying $B$ and $C$ together. The first exchange is valid. The second introduces exactly one incorrect binding. Pairs within a subgroup provide controls where both exchanges are valid. Rejecting every late copy would fail these controls.
 
-The \emph{trace} test reads the four identifiers in $H_q$. The \emph{record} test compares the controls, batch, pond, date, hour, value, observation ID and row with the selected history. It checks row existence and the embedded mass balance. The \emph{geometry} test inverts the fixed linear scales of the SVG polyline and markers, checking all fourteen positions in each layer. A partial update can move a marker alone or change a citation without moving either layer. Failures trigger an alert, and reset rebuilds the display.
-
-\subsection{Reopening evidence from an agricultural agent}
-For browser navigation, the key is the triple of publication version, object IRI and requested tab. A correct key fixes the intended destination. We check its availability separately by resolving the link in that version.
-
-Each share links to the pond's source and relationship tabs in both releases. The links follow the original allocation even when the display changes. We independently require the allocation, harvest and stay to agree on the pond and cohort IRIs, and check the sale and harvest edges of the allocation.
-
-For an archived tool result, the viewer checks the release, object namespace and route. A read opens the source, a traversal opens the starting object's relationships and a map call selects a candidate. Hits without an object IRI remain unlinked.
-
-The log in Fig.~\ref{fig:system} follows S024 through C005 to P03. A tool read reaches the same source URL as the C14 allocation. This establishes pond identity. Assigning C14's history to C005 would require separate occupancy evidence.
-
-\section{Evaluation}
-We first establish which distinctions the farm records preserve. We then test individual edits, whole component exchanges and the links a reader can follow from the resulting views.
-
-\subsection{Data and cross-view consistency}
-From 362 source shards covering 66 tables we reconstructed the resolved outgoing instance triples for 153,862 original records, excluding 43 unresolved relationships. We compared sets of full source, predicate and target IRIs against 1,878 pages in each release. All three sets contained the same 810,891 triples. The import added 833 triples from a separate batch, including 210 pointing to six existing ponds and 20 to two existing suppliers. Comparing full triples detects exchanges of targets that would preserve counts by class and predicate.
+Equation~\eqref{eq:count} needs just the group sizes. To generate test inputs, we keep the member lists and enumerate the pairs across subgroups.
 
 \begin{table}[t]
 \centering
-\caption{Overlapping map features and distinct roles in the graph.}
-\label{tab:scope}
-\begin{tabular}{@{}lr@{}}
+\caption{Source counts for 3,080 switches at 08:00. Keeping $C$ exactly when $B$ agrees yields valid copies (Joint), wrong copies (Unsafe) and missed opportunities to retain $C$ (Lost).}
+\label{tab:rules}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
 \toprule
-Unit & Count\\
+$B$ & $C$ & Joint & Unsafe & Lost\\
 \midrule
-Displayed faces / face-to-object links & 81 / 88\\
-Faces with multiple candidates & 7\\
-Ordered class pairs / typed groups & 276 / 313\\
-Class pairs with multiple predicates & 34\\
-Source object--target class groups with & \\
-\quad multiple predicates & 100,213\\
-\quad different target sets across predicates & 61,468\\
+Reading & Citation & 216 & 72 & 0\\
+Harvest & Water panel & 56 & 0 & 160\\
+Harvest & Trace bar & 0 & 56 & 0\\
+Water panel & Dates & 152 & 64 & 976\\
+Dates & Water panel & 152 & 976 & 64\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-The map projects 75 polygons into 81 faces (Table~\ref{tab:scope}). Keeping one object per face would drop seven memberships. In the graph, omitting predicates would merge 313 typed groups into 276 class pairs. For 61,468 combinations of source instance and target class, different predicates lead to different target sets. For example, a record may link both to the person who entered it and to the person who reviewed it. A class-level graph can retain both people and lose the distinction.
-
-The distinction also arises in feeding. Among 3,479 referenced measurements, 632 each support two feeding events with matching time, feeder and feed lot but different amounts. Ten pairs reference calibration measurements. The other 622 pairs cover two ponds at 311 common times. A shared water record cannot identify which cohort received which amount.
+\begin{table}[t]
+\centering
+\caption{Late component writes at 08:00. Each row covers 3,080 switches. The last three columns count missed errors. W+H checks water and harvest ID. The revision adds the footer dates to the frozen inspector. No rule flagged a valid case.}
+\label{tab:switch}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Prior content & Valid & Invalid & W+H & Frozen & Revised\\
+\midrule
+None & 3,080 & 0 & 0 & 0 & 0\\
+Water & 216 & 2,864 & 0 & 0 & 0\\
+Water and dates & 152 & 2,928 & 64 & 64 & 0\\
+Trace bar & 0 & 3,080 & 56 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \begin{table*}[t]
 \centering
@@ -238,77 +252,83 @@ Co-occupant's harvest ID & 16 & 0 & 0 & 0 & 16 & 0 & 16 & 16\\
 \end{tabular*}
 \end{table*}
 
-\subsection{Controlled substitutions}
-At one simulated farm, eight sales (four each of Wuchang bream and silver carp) contain fourteen items and 100 allocations from 28 harvests. All masses reconcile. The 56 shares reference twelve pond-day series across two dates, each with fourteen hourly readings from 00:00 to 13:00 before a 14:00 catch.
+\subsection{Verifying the rendered evidence}
+We inspect the rendered document after each controlled write. The requested share and hour determine the expected history. A \emph{trace} check reads the four identifiers. A \emph{record} check compares the controls, pond, date, hour, value, unit, observation ID and source row against that history. It also verifies row existence and mass balance. A \emph{geometry} check inverts the linear scales of the SVG polyline and markers at all fourteen positions. The two layers can change independently. In Fig.~\ref{fig:interface}b the highlighted citation changes while both layers stay intact.
 
-\textbf{Before intervention.}
-There are 172 unordered within-sale pairs. Eight share a pond and every source row. Among the other 164, 42 agree in oxygen value at one hour despite citing different observations. Of those, 24 also agree in mass.
+A reuse key applies to an intact component. Inspecting the marks and text reveals partial writes within it. The inspector reports the failed check and can rebuild the view from the target selection.
 
-We enumerate all 52 equal-mass pairs from different ponds in a sale. They involve 46 selections and 17 distinct pond pairs indexed by date. Testing both directions gives 104 substitutions. We change the following elements after rendering.
+\section{Experiments}
+\subsection{System, data and protocol}
+Our digital twin stores farm records in PostgreSQL and serves typed relationships as RDF through Fuseki. The browser follows those relationships from sales to pond records. We evaluate VCRA on a simulated farm with six ponds and a 66-table ledger. Eight sales of Wuchang bream and silver carp contain 14 items and 100 allocations from 28 harvests. All allocated masses reconcile with the invoices. The 56 distinct shares reference twelve pond-day series on September 15 and November 20. Each series has fourteen hourly samples from 00:00 to 13:00 before a 14:00 catch.
 
-\begin{itemize}
-\item \textbf{Panel.} Copy the donor's curve, legend, cursor reading and citation together. The panel is internally consistent.
-\item \textbf{Geometry.} Copy the line and markers alone.
-\item \textbf{Citation.} At an hour with equal readings, copy only the observation identifier and source row. The 48 cases cover six distinct pond-pair hours indexed by date.
-\item \textbf{Date.} For each of the 56 selections use the same pond's panel from the other harvest day.
-\end{itemize}
+An independent SQL query reconstructs the histories from the source tables. It sums grams by sale and harvest, joins catches to stays and selects observations by Eq.~\eqref{eq:window}. It uses the same eligibility rules as the client and reads directly from the ledger. We verify each clean view against this reconstruction. The inspector receives the requested selection and hour, with no donor identity or intervention label.
 
-\textbf{Same pond, different harvest.}
-The eight same-pond pairs cover four distinct harvest pairs. In each direction we first copy the other cohort's water panel. This is valid because both share every sample. Separately, we copy only its harvest identifier. The invoice still balances and all citations remain correct.
+\subsection{RQ1. Which components can share a refresh rule?}
+At 08:00 we enumerate every ordered switch between distinct shares ($56\times55$). Table~\ref{tab:rules} evaluates five candidate rules from source keys. An exact rule has zeros in both the Unsafe and Lost columns.
 
-\textbf{Verification protocol.}
-We check that the cited identifier, row and value coexist and that grade allocations sum to the invoice weight. The display tests receive the requested selection and hour, with no injection label or donor identity.
+\textbf{An unchanged value.}
+The oxygen reading agrees on 288 switches. Of these, 72 cross between ponds P02 and P03. Retaining the citation on the strength of the value alone would point to the wrong record in one out of four such cases. In the example in Fig.~\ref{fig:interface}b, the correct observation is on row 14,937, while the other pond's record is on row 23,697.
 
-An in-memory SQL query sums allocation grams by sale and harvest and joins catches, stays and measurements from the source shards using Eq.~\eqref{eq:window}. The query reconstructs the ordered observations without using the replay's embedded panel. A Python harness checks the rendered substitutions, alert state and per-hour decisions against this reconstruction. Both implementations start from the same source records.
+\textbf{An unchanged catch.}
+Every harvest contributes to two invoices. In the 56 switches between shares of the same harvest, the water panel is always reusable. Requiring a common harvest would nevertheless discard 160 valid panel exchanges between distinct catches. The same rule fails for the trace bar on all 56 switches because the sale ID changes. The first invoice receives 92.410\,kg of C13 and the second receives 61.607\,kg of the same catch.
 
-\subsection{Which errors survive?}
-Headless Chrome replayed 400 views at 5,600 cursor positions (Table~\ref{tab:replay}). Row existence and mass checks accepted all by construction. The full check rejected 328 faults and accepted 56 originals and 16 valid exchanges. SQL agreed throughout. Reset restored each rejected view at the affected citation hour or at 06:00 for the other faults.
+\textbf{An unchanged panel.}
+The water panel agrees on 216 switches and the dates on 1,128. Their intersection contains 152 switches. In one direction, attaching the dates to the panel would preserve 64 stale dates. In the other, using the dates to authorize panel reuse would carry over 976 incorrect panels. Thus 1,040 switches (33.8\%) require separate decisions. On 1,888 switches neither component can stay.
 
-\textbf{Removing one check.}
-Omitting geometry misses 104 stale plots. Omitting record checks misses 48 equal-value citations. Omitting trace identifiers misses 16 harvest swaps. In this test, adding the harvest identifier alone to the water checks suffices.
+The count of 64 follows directly from the farm's stocking pattern. P02 and P03 each have four shares from January entrants and two from June entrants on both catch days. The split in Fig.~\ref{fig:system} occurs four times, giving $4(4\cdot2+2\cdot4)=64$ by Eq.~\eqref{eq:count}. The switches involve four distinct pairs of stays. The supplemental note gives the counts by pond.
 
-\textbf{Time.}
-All 56 wrong-date panels fall within a recorded stay. In 28 cases November readings follow a September partial catch. In the other 28, September readings are valid history for the November catch but lie outside the day shown. A catch cutoff excludes only the former. The display policy excludes both.
+\textbf{A rule for this display.}
+All stays end on November 20 and all catches occur at 14:00. At a fixed cursor hour, the pond and day identify the sequence of observations. Adding the entry date yields all 152 valid joint exchanges. Requiring the same harvest retains only 56.
+
+\subsection{RQ2. Can the inspector recognize invalid reuse?}
+\label{sec:switch}
+We froze the inspector before testing the panel-to-dates rule in headless Chrome. For each switch, a queued browser microtask delivered a component from the source after the target controls finished redrawing. Separate runs delivered the panel, the panel with its dates, or the trace bar. One run simply redrew the target. We kept the target controls and allocations in place and checked the delivered components against their original captures. The supplemental video shows the exchanges.
+
+\textbf{A matched failure.}
+All 3,080 clean redraws passed. The inspector accepted all 216 valid panel exchanges. Including the dates left every verdict unchanged. The ledger predicted that just 152 were valid (Table~\ref{tab:switch}). In all 64 counterexamples the target's stay ID was correct in the trace bar. The inspector verified that ID but missed the old entry date beneath the plot.
+
+We added a comparison of the printed dates with the target footer key. Replaying the same cases in English and Chinese rejected all 64 incorrect footers and retained all 152 valid joint copies. This repair separates the date decision from the panel decision. A policy that rejected every prior panel would also discard all 216 valid panel copies.
+
+\textbf{A second dependency.}
+The reduced check (W+H) verifies the water record, geometry and harvest ID. Its 56 misses on trace copies coincide with the 56 switches between invoices for one catch predicted in RQ1. Including the sale ID distinguishes all these cases.
+
+\subsection{RQ3. Why inspect marks and citations separately?}
+A whole panel copy carries the legend, curve, markers, value and citation together. For these data the pond and date identify a unique series. Checking those two labels therefore suffices for a whole water panel at a fixed hour. Partial updates can leave both labels intact.
+
+\textbf{Controlled substitutions.}
+We constructed a separate test of 400 views with fourteen cursor positions each. Of 172 unordered pairs within an invoice, eight share a pond and every observation. The other 164 cross ponds. Among them, 52 pairs agree in mass. We exchanged their panels in both directions, yielding 104 cases. A second set of 104 switches copied only the polyline and markers. Among the 52 pairs, 24 also agree in oxygen at an hour. Copying only the citation at that hour yielded 48 cases across six distinct pond-pair hours indexed by date. This subset fixes the invoice and mass and searches across hours, whereas RQ1 fixes the hour and considers all invoices.
+
+For each of the 56 shares we also copied the same pond's panel from the other catch day. Finally, we used both directions of the eight same-pond pairs to copy a valid panel or, separately, the wrong harvest ID. The original views and the 16 valid exchanges served as controls.
+
+\textbf{What the checks contribute.}
+Across 5,600 cursor positions, checking row existence and mass alone accepted every view. The combined inspector rejected all 328 constructed faults and accepted the 72 controls, agreeing with the SQL reconstruction (Table~\ref{tab:replay}). Removing geometry would miss 104 isolated plot changes. Removing the record check would miss the 48 equal-value citation swaps. Removing the trace check would miss the 16 harvest substitutions.
+
+All 56 wrong-day panels lie within a registered stay. In 28 cases, November readings follow a partial September catch. In the other 28, September observations are legitimate history for the November fish but fall outside the displayed day. The first group tests the catch cutoff and the second tests the chart's time window.
 
 \textbf{A shortcut that fits all 400 views.}
-All twelve series have distinct 06:00 readings. After inspecting the data, we found that one marker height at 06:00, the harvest ID and the hourly observation IDs reproduce every decision. We probed this shortcut on one share per pond-day. At 08:00 we separately changed a line vertex, a marker, a row number, a stay ID or the sign of the value. The shortcut missed all 60 edits. A parser in the full inspector also read a positive substring from a negative value. Matching the entire time, value and unit string brought detection to 60 of 60 on these diagnostic cases. A separate SVG transform shifted the 08:00 marker one tick and escaped detection because the inspector reads local coordinates.
+All twelve series have different oxygen values at 06:00. After inspecting the data, we found that a single marker height at 06:00, the harvest ID and the hourly observation IDs reproduce all 400 decisions. To challenge that shortcut we selected one share per pond-day and separately changed a vertex height, marker height, source row, stay ID or the sign of the reading at 08:00.
 
-\subsection{Which components can share a refresh rule?}
-\label{sec:switch}
-We froze the repaired inspector and tested every ordered switch between distinct shares ($56\times55$) at 08:00. The sale menu and cohort buttons first finished redrawing the target. A queued browser microtask then copied the previous water panel, the panel with its dates, or the trace bar. The target controls and grade allocations stayed in place. A clean redraw provided the control. The supplemental video shows these switches and a citation swap.
+The shortcut missed all 60 edits. The full inspector initially parsed a positive substring from a negative value. Matching the entire time, value and unit string brought detection to 60 of 60 on these diagnostic cases. A separate SVG transform shifted a marker by one tick without altering its local coordinates and escaped the geometry check. These probes distinguish a test of individual bindings from one that recognizes a particular set of complete charts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{entry.pdf}
+\caption{One pond curve, two occupancy strips. Dark cells mark the hours each cohort was registered in pond P03 on June 15. C14 entered at 11:00 local time. Copying the strip from C06 adds the eleven preceding hours to C14's history.}
+\label{fig:entry}
+\end{figure}
+
+\subsection{RQ4. Can a curve and a graphical annotation diverge?}
+An entry day makes the time boundary visible within a single plot. The pond curve spans all 24 hourly readings. A strip below it marks the hours $u$ when the register places the selected cohort there ($b\leq u<e$). The strip key is now a 24-bit occupancy mask. Consider two cohorts in P03 on June 15 (Fig.~\ref{fig:entry}). At 10:00 the register places only C06 in the pond. At 11:00 it also places C14 there. The two selections share a curve, but only one strip should include the morning before 11:00.
+
+We found 18 combinations of stay and date across eight pond-days. Pairing the stays within each day and pond produced 24 directed exchanges. In Chrome we held the curve fixed and copied the prior strip. Comparing the strip with the register accepted 16 exchanges and rejected eight, agreeing with a clean redraw on all 24. All eight came from one stock split. Four copies marked eleven hours before entry and the reverse copies omitted the same hours.
+
+The choice of timestamp matters even when the reuse decision holds. Using the 11:15 transfer allocation in place of the 11:00 register entry moves the first eligible hourly sample to noon. The same eight switches still fail, but each now changes twelve cells. An audit that reported only the number of invalid strips would miss the difference at 11:00.
+
+Of the 16 valid exchanges, twelve paired cohorts that entered together. Four paired cohorts that already occupied the pond before the June transfer. Each of the eight counterexamples pairs a new entrant with an earlier occupant. A single entry time determines exactly which cells must change.
 
 \begin{table}[t]
 \centering
-\caption{Late component writes at 08:00. Each row covers 3,080 switches. The last three columns count missed errors. W+H checks water and harvest ID. The revision adds the footer dates to the frozen inspector. No rule flagged a valid case.}
-\label{tab:switch}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-Prior content & Valid & Invalid & W+H & Frozen & Revised\\
-\midrule
-None & 3,080 & 0 & 0 & 0 & 0\\
-Water & 216 & 2,864 & 0 & 0 & 0\\
-Water and dates & 152 & 2,928 & 64 & 64 & 0\\
-Trace bar & 0 & 3,080 & 56 & 0 & 0\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-We checked clean views against SQL and each delivered component against its capture. The source keys in Eq.~\eqref{eq:component} determine the expected result. The reduced check (W+H) keeps the record, geometry and harvest ID tests.
-
-\textbf{One chart, two entry dates.}
-All 3,080 clean redraws passed. Of the 216 switches that allowed the water panel to stay, 152 also allowed the dates. The other 64 show why the footer needs its own refresh rule. On each of these switches, copying just the panel produced a valid view. Including the dates assigned the target cohort a different entry date. The frozen inspector accepted both copies every time (Table~\ref{tab:switch}). It checked the stay identifier in the trace bar while the old date survived below the plot.
-
-The 64 cases come from four pairs of stays. On each of two catch days, P02 and P03 each supply four shares from January entrants and two from June entrants. Equation~\eqref{eq:count} gives $2\cdot 2\cdot(4\cdot 2+2\cdot 4)=64$. The supplemental note gives the counts by pond. After we checked the printed dates against $D_q$, the English and Chinese clients rejected all 64 wrong dates and accepted all 152 valid joint copies on replay.
-
-\textbf{One harvest, two sales.}
-Each of 28 harvests supplies two invoices. The first receives 92.410\,kg of C13 and the second receives 61.607\,kg (Fig.~\ref{fig:interface}a). In both directions the earlier trace bar differs only in the sale ID. Checking water and harvest alone misses all 56 such errors.
-
-\textbf{Why inspect individual marks?}
-For whole panel copies, the pond and day identify every series here. Comparing those labels with the selection suffices to verify the water panel under that intervention. A partial update can leave both labels intact. In Table~\ref{tab:replay}, 104 edits changed the plot alone and 48 changed the citation at an equal reading. Inspecting the geometry caught the former and tracing the cited record caught the latter.
-
-\begin{table}[t]
-\centering
-\caption{Pond views that loaded in Chrome. Each row uses the same six pond IRIs. The reader in the third row runs in an isolated browser session.}
+\caption{Pond views that loaded in Chrome. Rows refer to the same six ponds. The isolated reader uses the block lengths in the published index.}
 \label{tab:ponds}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
@@ -322,53 +342,15 @@ After import, original restored & 6/6 & 0/6\\
 \end{tabular*}
 \end{table}
 
-\textbf{Which key should govern reuse?}
-Table~\ref{tab:rules} compares five rules on the same sale records. At 08:00, 288 switches preserve the reading. Of these, 72 cross between P02 and P03 and change the citation. Using the harvest as a condition for keeping the panel is safe here, yet forgoes 160 valid exchanges between different catches.
+\subsection{Case study on reopening the cited evidence}
+A citation has a second use after selection. An investigator may follow it back to the pond record. We identify a destination by publication, object identifier and requested tab. Each of the 56 shares links to its pond in two publications through two tabs. This yields 224 links per language and 24 distinct destinations across six ponds. All links preserved the expected destination during the built-in substitutions.
 
-Using the dates to decide when to keep the panel reverses the rule tested in the browser. The dates agree on 1,128 switches. In 976 of these the panel must change. Thus $976+64=1{,}040$ switches allow exactly one component to stay. We computed the reverse direction directly from the ledger.
+We compared the set of source, predicate and target triples before and after a transaction import. All 810,891 original resolved relationships survived. Yet all six pond relationship tabs failed while their source tabs opened (Table~\ref{tab:ponds}). The reader inferred file boundaries from a fixed capacity. The import appended a new block after a partially filled block. Reading the indexed lengths in an isolated browser restored all six views, and restoring the original reader reproduced the failures.
 
-\begin{table}[t]
-\centering
-\caption{Source counts for 3,080 switches at 08:00. Keeping $C$ exactly when $B$ agrees yields valid copies (Joint), wrong copies (Unsafe) and missed opportunities to retain $C$ (Lost).}
-\label{tab:rules}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
-\toprule
-$B$ & $C$ & Joint & Unsafe & Lost\\
-\midrule
-Reading & Citation & 216 & 72 & 0\\
-Harvest & Water panel & 56 & 0 & 160\\
-Harvest & Trace bar & 0 & 56 & 0\\
-Water panel & Dates & 152 & 64 & 976\\
-Dates & Water panel & 152 & 976 & 64\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\subsection{Which hours belong to the cohort?}
-On entry days the annotation is itself a graphic. We plot all 24 hourly readings for a pond. A strip marks the hours $u$ when the register places a cohort there ($b\leq u<e$). The curve key now spans the day and the strip key is a 24-bit occupancy mask (Fig.~\ref{fig:system}).
-
-We found 18 combinations of stay and day across eight pond-days, giving 24 directed exchanges within pond-days. In Chrome we kept the curve and copied the previous strip. The inspector checked the marked hours against the register and accepted 16 copies. The eight rejected copies came from one split. Four strips attributed eleven hours of water conditions to fish before entry and four omitted those hours. Using the 11:15 transfer allocation in place of the 11:00 register entry shifts the first eligible hour to noon and preserves all eight decisions.
-
-A clean redraw gave the same 24 verdicts. Every exception pairs a June entrant with an earlier occupant. In Fig.~\ref{fig:system}, C06 and C14 share the full pond curve. At 10:00 the register places only C06 of the two in P03. At 11:00 it places both there.
-
-\subsection{Reopening evidence across releases}
-From 100 allocations we traced the shares to six ponds. All 224 links per language matched the expected release, pond and tab, even under built-in substitutions. We opened the 24 distinct destinations in fresh browser documents, checking version, object, class and active tab.
-
-\textbf{A failure after import.}
-All six source tabs opened and all six relationship tabs failed (Table~\ref{tab:ponds}). The import appended 21 or 42 incoming entries per pond, adding 210 to the 132,133 existing entries. The reader assumed a capacity of 4,800 entries per file and a sequence of numbered filenames. At P05 it expected five files for 21,425 entries. The index listed four full blocks, a partial block of 2,204 and a new block of 21. The reader rejected the index.
-
-\textbf{Isolating the reader.}
-In a temporary session we read block sizes from the index and located pages by cumulative length. All six tabs opened. From the page containing each pond's last original entry to the end, all 247 source IDs across 24 pages matched storage order. Restoring the original reader reproduced all six failures on the same data.
-
-\textbf{Implications for agent review.}
-The archive contains ten runs of quantized Qwen3-14B on each of 23 executable tasks. Seven tasks lacked integrations. Of 600 calls, 287 linked to twelve objects across 179 runs. Ten source tabs, two maps and five of six relationship tabs opened. Mapping destinations back to calls, the P05 failure affected 19 returns in 18 runs. Ten had no other link. Thus 169 of 230 runs had a working link. The isolated reader opened all eighteen destinations.
-
-P05 still had a working source tab. Recording the requested tab alongside the pond IRI and release ties the fault to specific agent returns. Sales links expose it at the other five ponds.
-
-The switch counts describe one simulated farm, and all six failed views trace to one reader defect after one import.
+The same defect affected archived agricultural agent queries. Of 287 linked tool returns from 179 runs, 19 pointed to the relationship tab of pond P05. Ten runs had no other link. Retaining the tab in the citation let us distinguish a working source view from the unavailable relationships of the very same pond.
 
 \section{Conclusion}
-A buyer switching from C03 to C13 can keep every point on the oxygen chart. Keeping one date beneath it would add five months to the recorded stay. Tracing each component to the records that support it turns this distinction into a testable rule. Across the 3,080 switches, the chart and dates needed separate decisions 1,040 times. Each counterexample tells the designer where a shared rule breaks and gives the tester a valid exchange to pair with the failure.
+In the opening example the buyer can keep all fourteen observations. Only the entry date in the footer would put the fish in the pond five months too early. VCRA traces that difference to two paths through the farm ontology. One leads to the pond samples, the other to a particular stay. On one simulated farm, a third of the sale switches required separate decisions for the panel and its dates. The same distinction governs the hours marked on an entry day. Each counterexample tells a designer where to split a refresh rule and gives a tester a valid exchange to pair with the error.
 
 % Either list references using the bibliography style file IEEEtran.bst:
 

@@ -1,13 +1,11 @@
-"""Render the two record lookups and aligned pond-day series in Figure 2.
+"""Render Figure 2 from the selected sale, source series and component keys.
 
-Run with Python 3.10+ and ReportLab. Only the published offline views and
-entry_days.json are needed. No service, model, screenshot or image input.
+The switch matrix and its marked cell are computed from the offline replay.
+No screenshots, raster art or external font files are distributed.
 """
-from datetime import datetime
 import json
 import os
 from pathlib import Path
-import re
 
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
@@ -16,42 +14,42 @@ from reportlab.pdfgen.canvas import Canvas
 
 
 HERE = Path(__file__).resolve().parent
-WIDTH, HEIGHT = 510, 108
+WIDTH, HEIGHT = 510, 166
 INK, GREEN, RUST = "#193544", "#006E66", "#B5431D"
 RULE, MUTED, LIGHT = "#C5D3D6", "#435C67", "#F1F6F7"
 WHITE, PALE = "#FFFFFF", "#E2F2EF"
 
 
+WARM, COOL, TINT = "#FBE9DD", "#CDEAE5", "#E4ECEF"
+
+
 def data():
-    """Verify that both lookups in the table end at the plotted pond."""
-    demo = (HERE / "demo.html").read_text(encoding="utf8")
-    sales = json.loads(demo.split('id="evidence">')[1].split("</script>")[0])["sales"]
-    sale, cohort = "SALE000001", "C14"
-    share = sales[sale]["groups"][cohort]
-    pond = share["pond"]
-
-    page = (HERE.parent / "evidence.html").read_text(encoding="utf8")
-    section = page.split('<section id="K07">')[1].split("</section>")[0]
-    seed = re.search(r"K07\s*·\s*种子\s+(\d+)", section)[1]
-    calls = re.sub(r"<[^>]+>", " ", section.split("本次实际工具调用")[1])
-    lookup = re.search(
-        r"index:sale\s+(\w+).*?sales#\d+\s+(\w+).*?(cohorts#\d+)\s+(\w+).*?ponds:(\w+)",
-        calls, re.S)
-    if not lookup or lookup.groups() != ("S024", "C005", "cohorts#6", pond, pond):
-        raise ValueError("Check the archived sale and pond references")
-    left = [("Sale", sale), ("Harvest", share["harvest"]),
-            ("Cohort", cohort), ("Stay", share["stay"])]
-    right = [("Task / seed", "K07 / " + seed), ("Sale", lookup[1]),
-             ("Cohort", lookup[2]), ("Source", lookup[3])]
-
-    report = json.loads((HERE.parent / "entry_days.json").read_bytes())
-    day, = [v for v in report["days"] if v["pond"] == pond and v["day"] == share["start"]]
-    hours = {s["cohort"]: s["hours"] for s in day["stays"]}
-    if (pond != "P03" or day["day"] != "2025-06-15" or
-            len(day["oxygen"]) != 24 or not all(5 <= v <= 8 for v in day["oxygen"]) or
-            hours["C06"] != list(range(24)) or hours[cohort] != list(range(11, 24))):
-        raise ValueError("Check the Figure 2 entry-day series against the manuscript")
-    return left, right, day, hours
+    demo = (HERE/"demo.html").read_text(encoding="utf8")
+    ledger = json.loads(demo.split('id="evidence">')[1].split("</script>")[0])
+    rows = []
+    for sale, record in ledger["sales"].items():
+        for cohort, g in record["groups"].items():
+            key = g["at"][:10]+g["pond"]
+            obs = ledger["water"][key]
+            if key == "2025-09-15P02":
+                trace = sale, g["harvest"], cohort, g["stay"]
+                panel = tuple((i, n) for i, _, n in obs), 8
+                rows.append(((g["start"], g["end"], g["at"]), trace, panel))
+    rows.sort(key=lambda row: (row[0], row[1][2], row[1][0]))
+    series = [float(v) for _, v, _ in ledger["water"]["2025-09-15P02"]]
+    old, new = rows[0], rows[4]
+    same = [[None if i == j else a[0] == b[0] for j,b in enumerate(rows)]
+            for i,a in enumerate(rows)]
+    if not (len(rows) == 6 and len({r[2] for r in rows}) == 1 and
+            len(series) == 14 and series[8] == 6.01 and
+            all(5 <= v <= 7.5 for v in series) and
+            old[1][:3] == ("SALE000001", "HAR000003", "C03") and
+            new[1][:3] == ("SALE000001", "HAR000013", "C13") and
+            [a[0][0] for a in rows] == ["2025-01-10"]*4+["2025-06-15"]*2 and
+            old[0][1:] == new[0][1:] and old[1] != new[1] and
+            sum(v is False for row in same for v in row) == 16):
+        raise ValueError("Verify the source, destination and the two entry groups")
+    return same, series
 
 
 def fonts():
@@ -72,7 +70,7 @@ def fonts():
 
 
 def draw():
-    left, right, day, hours = data()
+    same, series = data()
     fonts()
     pdf = Canvas(str(HERE / "figure2.pdf"), pagesize=(WIDTH, HEIGHT),
                  initialFontName="Regular", initialFontSize=8, invariant=1)
@@ -96,63 +94,129 @@ def draw():
         pdf.setStrokeColor(HexColor(color))
         pdf.line(x1, HEIGHT-y1, x2, HEIGHT-y2)
 
-    # Each source has its own column. Only the target pond is shared.
-    mid, edge, start = 114, 228, 238
-    fill(0, 0, edge, 16, INK)
-    fill(0, 16, edge, 64, WHITE)
-    fill(0, 48, edge, 16, PALE)
-    for i, (name, rows) in enumerate([("Sales replay", left), ("Agent archive", right)]):
-        x = i*mid
-        label(x+mid/2, 8, name, 9, WHITE, True, "center")
-        for j, (key, value) in enumerate(rows):
-            y = 24+16*j
-            label(x+6, y, key, 8.1, MUTED)
-            label(x+mid-6, y, value, 8.35, GREEN if j == 2 else INK, True, "right")
-    for x in (.3, mid, edge-.3):
-        line(x, 16, x, 80)
-    line(mid, 3.2, mid, 12.8, RULE)
-    for y in (32, 48, 64, 80):
-        line(0, y, edge, y)
-    for x in (mid/2, mid*1.5):
-        line(x, 80, x, 94, GREEN, 1)
-        line(x, 94, mid, 94, GREEN, 1)
-        pdf.setFillColor(HexColor(GREEN))
-        pdf.circle(x, HEIGHT-80, 1.7, stroke=0, fill=1)
-    fill(mid-29, 86, 58, 16, GREEN)
-    label(mid, 94, "Pond " + day["pond"], 9, WHITE, True, "center")
+    def centered(x,y,txt,size=8,color=INK,bold=False):
+        label(x,y,txt,size,color,bold,"center")
 
-    # All 24 points and both occupancy strips use the same x coordinates.
-    fill(start, 0, WIDTH-start, 16, INK)
-    label(start+7, 8, "Dissolved oxygen (mg/L)", 8.8, WHITE, True)
-    stamp = datetime.fromisoformat(day["day"])
-    label(WIDTH-7, 8, f"{stamp.day} June {stamp.year}   ·   UTC+8", 8.3, WHITE, True, "right")
-    x0, step = 268, 10.2
-    x = lambda i: x0+i*step
-    y = lambda v: 65-14*(v-5)
-    for value in (5, 6, 7, 8):
-        label(x0-10, y(value), str(value), 7.8, MUTED, False, "right")
-        line(x0-step/2, y(value), x(23)+step/2, y(value))
-    start_hour = min(hours["C14"])
-    pdf.setDash(1.8, 1.5)
-    line(x(start_hour), 19, x(start_hour), 69, RUST, .85)
-    pdf.setDash()
-    curve = day["oxygen"]
+    def polygon(points, color):
+        path = pdf.beginPath()
+        path.moveTo(points[0][0],HEIGHT-points[0][1])
+        for x,y in points[1:]:
+            path.lineTo(x,HEIGHT-y)
+        path.close()
+        pdf.setFillColor(HexColor(color))
+        pdf.drawPath(path,stroke=0,fill=1)
+
+    def down(x,y1,y2):
+        line(x,y1,x,y2-2,MUTED,.8)
+        polygon([(x-2.1,y2-3.4),(x+2.1,y2-3.4),(x,y2)],MUTED)
+
+    def chip(x,y,w,txt,bg=LIGHT,fg=INK):
+        fill(x-w/2,y-7.1,w,14.2,bg)
+        centered(x,y,txt,8.2,fg,True)
+
+    def decision(x,y,keep):
+        if keep:
+            line(x-3.2,y,x-1,y+2.2,GREEN,1.45)
+            line(x-1,y+2.2,x+3.4,y-2.5,GREEN,1.45)
+        else:
+            line(x-2.4,y-2.4,x+2.4,y+2.4,RUST,1.4)
+            line(x-2.4,y+2.4,x+2.4,y-2.4,RUST,1.4)
+
+    # Follow a switch across four stages. Vertical rules separate the units.
     pdf.setLineJoin(1)
-    for i in range(1, 24):
-        line(x(i-1), y(curve[i-1]), x(i), y(curve[i]), INK, 1.22)
-    for i, value in enumerate(curve):
-        focus = i == start_hour
-        pdf.setFillColor(HexColor(RUST if focus else WHITE))
-        pdf.setStrokeColor(HexColor(RUST if focus else INK))
-        pdf.setLineWidth(.95)
-        pdf.circle(x(i), HEIGHT-y(value), 2.15 if focus else 1.48, stroke=1, fill=1)
-    for j, key in enumerate(("C06", "C14")):
-        center = 76 + 11*j
-        label(x0-9, center, key, 8, INK, True, "right")
-        for i in range(24):
-            fill(x(i)-4.58, center-4, 9.16, 8, GREEN if i in hours[key] else "#D9E2E6")
-    for i in (0, 4, 8, 11, 15, 19, 23):
-        label(x(i), 100, f"{i:02}", 8, RUST if i == start_hour else INK, True, "center")
+    sections = [(0,116,"Bind evidence"),(116,242,"Compare keys"),
+                (242,373,"Test a reuse rule"),(373,510,"Replay the pair")]
+    for k,(left,right,title) in enumerate(sections):
+        polygon([(left,0),(right-5,0),(right,9.5),(right-5,19),
+                 (left,19),(left+(5 if k else 0),9.5)], INK if k%2==0 else "#285465")
+        centered((left+right)/2,9.5,str(k+1)+"   "+title,9.1,WHITE,True)
+        if left:
+            line(left,25,left,164)
+    # Two allocation paths lead to the same pond and different stays.
+    chip(57,34,58,"Sale S1",TINT)
+    for x in (28,86):
+        line(57,41,57,47,MUTED,.8)
+        line(x,47,57,47,MUTED,.8)
+        down(x,47,55)
+    for x,c,h,start,col,bg in [(28,"C03","3","10 Jan",RUST,WARM),
+                               (86,"C13","13","15 Jun",GREEN,PALE)]:
+        fill(x-25,55,50,47,bg)
+        centered(x,63,"Catch "+h,7.9,MUTED)
+        centered(x,78,c,9.4,col,True)
+        centered(x,93,start,8.3,col,True)
+        line(x,102,x,109,MUTED,.8)
+        line(x,109,57,109,MUTED,.8)
+    down(57,109,116)
+    chip(57,123,95,"P02  ·  15 Sep",TINT)
+    down(57,130,141)
+    chip(57,148,95,"14 samples",INK,WHITE)
+
+    # Individual curve points come directly from the chosen ledger series.
+    centered(179,32,"C03  to  C13    /    08:00",8.4,INK,True)
+    xx = lambda i: 128+i*7.86
+    yy = lambda v: 80-15.5*(v-5)
+    for v in (5,6,7):
+        line(xx(0),yy(v),xx(13),yy(v),TINT,.6)
+    for i in range(1,14):
+        line(xx(i-1),yy(series[i-1]),xx(i),yy(series[i]),GREEN,1.2)
+    pdf.setDash(1.7,1.2)
+    line(xx(8),45,xx(8),81,MUTED,.7)
+    pdf.setDash()
+    for i,v in enumerate(series):
+        pdf.setFillColor(HexColor(INK if i==8 else WHITE))
+        pdf.setStrokeColor(HexColor(INK if i==8 else GREEN))
+        pdf.setLineWidth(.85)
+        pdf.circle(xx(i),HEIGHT-yy(v),2.55 if i==8 else 1.38,stroke=1,fill=1)
+    label(129,47,"6.01 mg/L",8.15,INK,True)
+    line(169,48,xx(8)-2,yy(series[8])-2,INK,.6)
+    for i in (0,8,13):
+        centered(xx(i),86,f"{i:02}",7.3,MUTED)
+    for j,(what,status) in enumerate([("Water panel","Keep"),("Dates","Refresh"),
+                                       ("Trace bar","Refresh")]):
+        y = 106+20*j
+        line(125,y-10,233,y-10)
+        label(127,y,what,8.1)
+        label(231,y,status,8.1,GREEN if not j else RUST,True,"right")
+    line(125,156,233,156)
+
+    # Rows and columns both run over the six local shares, grouped by entry.
+    centered(307.5,32,"One panel, six shares",8.5,INK,True)
+    x0,y0,step = 279,53,12
+    for i in range(6):
+        for j in range(6):
+            x,y = x0+step*j,y0+step*i
+            valid=same[i][j]
+            if valid is None:
+                fill(x+.5,y+.5,11,11,LIGHT)
+                line(x+3,y+3,x+9,y+9,RULE,.85)
+            else:
+                fill(x+.5,y+.5,11,11,COOL if valid else WARM)
+                decision(x+6,y+6,valid)
+    for i,n,name in ((0,4,"Jan"),(4,2,"Jun")):
+        centered(x0+(i+n/2)*step,45,name,7.9,INK,True)
+        label(274,y0+(i+n/2)*step,name,7.9,INK,True,"right")
+    for j in (0,4,6):
+        line(x0+j*step,y0,x0+j*step,y0+6*step,MUTED,.55)
+        line(x0,y0+j*step,x0+6*step,y0+j*step,MUTED,.55)
+    pdf.setLineWidth(1.5)
+    pdf.setStrokeColor(HexColor(INK))
+    pdf.rect(x0+4*step,HEIGHT-y0-step,step,step,stroke=1,fill=0)
+    for y,valid,txt in [(138,True,"14   Keep both"),(153,False,"16   Update dates")]:
+        decision(264,y,valid)
+        label(274,y,txt,8.15,GREEN if valid else RUST,True)
+
+    # One highlighted source/target pair. Only the entry date changes.
+    centered(442,32,"Target   S1 / C13",8.6,INK,True)
+    for top,copied,entry,ok in [(45,"Copy panel","15 Jun",True),
+                                 (106,"Copy panel + dates","10 Jan",False)]:
+        bg,col=(PALE,GREEN) if ok else (WARM,RUST)
+        fill(382,top,126,51,bg)
+        label(388,top+9,copied,8.3,INK,True)
+        label(388,top+25,"08:00",8,MUTED)
+        label(502,top+25,"6.01 mg/L",8.3,INK,True,"right")
+        label(388,top+41,"Entry",8,MUTED)
+        label(486,top+41,entry,8.4,col,True,"right")
+        decision(498,top+41,ok)
     pdf.showPage()
     pdf.save()
 

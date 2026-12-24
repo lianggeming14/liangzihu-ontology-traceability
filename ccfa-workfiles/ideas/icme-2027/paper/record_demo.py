@@ -212,10 +212,10 @@ def scenes():
           'SALE000002','Harvest HAR000013','NORMAL RESET','Reset the trace for the second sale.','#trace div']),
         (9,"summary(0)",'','1111',
          [d,'All ordered switches','We tested all 56 shares against every other share at 08:00. Each row uses the same switches.',
-          '3,080 switches','56 choices × 55 alternatives','CONTROLLED REPLAY','Table 3    /    Before and after adding the date check.','']),
+          '3,080 switches','56 choices × 55 alternatives','CONTROLLED REPLAY','The added date check catches all 64 invalid footers.','']),
         (10,"summary(1)",'','1111',
          [d,'One import, six ponds','After a transaction import the graph retained every original resolved edge, but six relationship views failed.',
-          '10 agent runs','No other destination was linked','RELEASE AUDIT','Table 4    /    Browser results for the same six ponds. No injected failure.','']),
+          '10 agent runs','No other destination was linked','RELEASE AUDIT','The same six ponds before and after the import. No injected failure.','']),
     ]
 
 

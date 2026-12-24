@@ -21,7 +21,7 @@ TEMPLATE = {
     "IEEEtran.bst": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f",
 }
 PREAMBLE = "25a94e7cbe6f89beca59c57f7aaf4581f1296ac9fb1416a42ac4099b14cdf317"
-FIGURES = ("water.pdf", "figure2.pdf", "figure3.pdf")
+FIGURES = ("water.pdf", "figure2.pdf", "figure3.pdf", "entry.pdf")
 SOURCES = ("main.tex", "refs.bib", *TEMPLATE, *FIGURES)
 
 
@@ -50,7 +50,7 @@ def check_source(root, original=None):
             raise ValueError(f"Review layout, author block or bibliography in {name}")
     tex = (root/"main.tex").read_text(encoding="utf8")
     if tuple(re.findall(r"\\includegraphics(?:\[.*?\])?\{(.*?)\}",tex)) != FIGURES:
-        raise ValueError("Expected the three standalone vector figures")
+        raise ValueError("Expected the four standalone vector figures")
     for name in FIGURES:
         with fitz.open(root/name) as d:
             if (len(d)!=1 or d[0].get_images(full=True) or not d[0].get_drawings()
@@ -74,7 +74,7 @@ def compile_document(work, stem, engine="pdflatex", bibtex="bibtex"):
             raise ValueError(biblog[-1400:])
         cited = re.findall(r"\\cite\{(\w+)\}", (work/"main.tex").read_text(encoding="utf8"))
         rendered = re.findall(r"\\bibitem\{(\w+)\}", (work/"main.bbl").read_text(encoding="utf8"))
-        if len(rendered)!=14 or rendered!=cited:
+        if len(rendered)!=12 or rendered!=cited:
             raise ValueError(f"Unexpected BibTeX entries {rendered}")
         run(latex)
     run(latex)
@@ -110,7 +110,7 @@ def build(args, note=False):
         if args.preview and not note:
             # PNGs are only for the repository README. LaTeX uses PDF throughout.
             with fitz.open(target) as pdf:
-                for n, marker in ((2,"C005"),(3,"HAR000013")):
+                for n, marker in ((2,"Compare keys"),(3,"HAR000013")):
                     page, box = [(page,block) for page in pdf for block in page.get_text("blocks")
                                  if block[4].startswith(f"Fig. {n}:")][0]
                     if not page.search_for(marker) or not 145 < box[3] < 310:
