@@ -11,6 +11,7 @@ os.environ["MPLCONFIGDIR"] = str(ROOT / ".runtime" / "icme-plot-cache")
 import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle, Patch
 import numpy as np
@@ -42,8 +43,20 @@ def rows(table):
                 yield {p["field"]: p["value"] for p in row["properties"]}
 
 
+# Keep the separately published CAD example in its original typeface.
+PAPER_TYPE = {"font.family": "Arial", "font.weight": "normal"}
+
+
+def check_arial():
+    for weight in ("normal", "bold"):
+        face = font_manager.FontProperties(family="Arial", weight=weight)
+        font_manager.findfont(face, fallback_to_default=False)
+
+
+@mpl.rc_context(PAPER_TYPE)
 def water():
     """Plot the two curves and derive all four reuse decisions from the offline replay."""
+    check_arial()
     page = (HERE / "demo.html").read_text(encoding="utf8")
     data = json.loads(page.split('id="evidence">')[1].split('</script>')[0])
     hour = 8
@@ -98,12 +111,13 @@ def water():
                 label=pond+"  ("+", ".join(cohorts)+")")
     white = dict(fc="white", ec="none", pad=.15)
     for p, y, col in [("P02", 6.89, GREEN), ("P03", 6.53, RUST)]:
-        ax.text(4.54, y, f"{p}  {samples[p][6][0]:.2f}", color=col, ha="right", va="center", bbox=white)
-    ax.text(4.54, 7.25, "06:00", ha="right", va="center")
+        ax.text(4.54, y, f"{p}  {samples[p][6][0]:.2f}", color=col, ha="right", va="center",
+                weight="bold", bbox=white)
+    ax.text(4.54, 7.25, "06:00", ha="right", va="center", weight="bold")
     ax.plot([4.78, 6], [6.89, 5.70], color=INK, lw=.6)
     ax.scatter([hour], [6.01], s=23, facecolor="white", edgecolor=INK, lw=1, zorder=5)
     ax.plot([hour, 8.72, 9.33], [6.01, 5.72, 5.72], color=INK, lw=.6)
-    ax.text(9.48, 5.72, "08:00   6.01", va="center", bbox=white)
+    ax.text(9.48, 5.72, "08:00   6.01", va="center", weight="bold", bbox=white)
     for p, y, col in [("P02", 5.41, GREEN), ("P03", 5.1, RUST)]:
         ax.text(9.48, y, samples[p][hour][1], color=col, va="center", fontsize=7.7, bbox=white)
     fig.legend(loc="upper center", bbox_to_anchor=(.535, 1.022), ncol=2, handlelength=2.5)
@@ -116,7 +130,9 @@ def water():
 
     def field(x1, x2, y, text, bg, fg=INK, size=8):
         grid.add_patch(Rectangle((x1, y), x2-x1, 11.7, fc=bg, ec="none"))
-        grid.text((x1+x2)/2, y+5.75, text, ha="center", va="center", color=fg, fontsize=size)
+        weight = "bold" if bg in (INK, "#E8EFF2") or fg in (GREEN, RUST) else "normal"
+        grid.text((x1+x2)/2, y+5.75, text, ha="center", va="center", color=fg,
+                  fontsize=size, weight=weight)
 
     field(0, edges[4], 59, "Previous selection", INK, "white", 8.4)
     field(edges[4], width, 59, "Switch to S1 / C13", INK, "white", 8.4)
@@ -139,8 +155,10 @@ def water():
     save(fig, "water.pdf")
 
 
+@mpl.rc_context(PAPER_TYPE)
 def entry():
     """Plot the complete pond day above the two registered intervals in Fig. 4."""
+    check_arial()
     data = json.loads((HERE.parent / "entry_days.json").read_bytes())
     d, = [r for r in data["days"] if (r["pond"], r["day"]) == ("P03", "2025-06-15")]
     stays = {s["cohort"]: s["hours"] for s in d["stays"]}
@@ -149,8 +167,8 @@ def entry():
     assert len(d["oxygen"]) == 24 and all(5 < y < 8 for y in d["oxygen"])
     fig = plt.figure(figsize=(249/72, 111/72))
     ax = fig.add_axes([.108, .371, .87, .474])
-    fig.text(.006, .912, "Dissolved oxygen (mg/L)", fontsize=8.6)
-    fig.text(.976, .912, "P03   /   15 Jun 2025", fontsize=8.6, ha="right")
+    fig.text(.006, .912, "Dissolved oxygen (mg/L)", fontsize=8.6, weight="bold")
+    fig.text(.976, .912, "P03   /   15 Jun 2025", fontsize=8.6, ha="right", weight="bold")
     ax.set(xlim=(-.5, 23.5), ylim=(4.9,8.1), yticks=[5,6,7,8], xticks=[])
     ax.tick_params(axis="y", length=2, pad=2.1, labelsize=7.8)
     ax.set_axisbelow(True)
@@ -163,7 +181,7 @@ def entry():
     hours = fig.add_axes([.108, .128, .87, .218])
     ticks = [0,4,8,11,15,19,23]
     hours.set(xlim=(-.5, 23.5), ylim=(0,2), yticks=[1.5,.5], xticks=ticks)
-    hours.set_yticklabels(["C06","C14"])
+    hours.set_yticklabels(["C06","C14"], weight="bold")
     hours.set_xticklabels([f"{t:02d}" for t in ticks])
     hours.tick_params(length=0, pad=2, labelsize=8)
     hours.get_xticklabels()[ticks.index(start)].set_color(RUST)

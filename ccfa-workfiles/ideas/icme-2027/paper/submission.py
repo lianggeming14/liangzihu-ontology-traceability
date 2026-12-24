@@ -16,7 +16,7 @@ import subprocess
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import fitz
-from build import check_source
+from build import check_photos, check_source
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -39,18 +39,22 @@ def require(ok, what):
 def pdf_checks(filename, pages):
     with fitz.open(HERE / filename) as doc:
         require(not doc.needs_pass and not doc.is_encrypted and len(doc)==pages, filename)
-        require(doc.metadata['author']==REVIEW, 'Author metadata')
+        require(doc.metadata['author']=='Author names withheld for review', 'SPS author metadata')
+        check_photos(doc, filename==MAIN)
         require(not doc.embfile_names() and not doc.is_form_pdf, 'Unexpected attachment or form')
         fonts=set()
         for page in doc:
             require(tuple(page.rect)==(0,0,612,792), 'Page dimensions')
-            require(not page.get_images(full=True), 'Unexpected bitmap in document')
+            if page.get_images(full=True):
+                require('Compare keys' in page.get_text(), 'Photos outside framework page')
             require(not any(link.get('uri') or link.get('file') for link in page.get_links()), 'External link')
             require(not list(page.annots() or []), 'Review annotations')
             fonts.update(f[0] for f in page.get_fonts())
         require(fonts and all(doc.extract_font(f)[-1] for f in fonts), 'Missing font program')
         text='\n'.join(page.get_text() for page in doc)
-        require(REVIEW in text and '\ufffd' not in text and '??' not in text, 'PDF text or labels')
+        require(text.count(REVIEW)==1 and 'Author names and affiliations withheld for review' in text
+                and '\ufffd' not in text and '??' not in text, 'PDF text or labels')
+        require(all(str(n) in text.splitlines() for n in range(1, 31)), 'Missing review line numbers')
         require(not PRIVATE.search(text+str(doc.metadata)+doc.get_xml_metadata()), 'Review anonymity')
         print(filename, pages, 'pages, embedded fonts',len(fonts))
         if filename==MAIN:

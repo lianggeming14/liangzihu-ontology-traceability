@@ -19,7 +19,7 @@
 %   \documentclass[doubleanonymous]{ieeeconf}
 %   \documentclass[9pt,singleanonymous]{ieeeconf}
 
-\documentclass[10pt]{ieeeconf}
+\documentclass[10pt,doubleanonymous]{ieeeconf}
 
 % Add packages here (several common packages are already included in the .sty file).
 % --------------------
@@ -42,6 +42,11 @@
 % Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
 % Use \authorbreak to start a new line
 \addauthor{Anonymous ICME Submission}{}
+% The SPS class hardcodes this review label. ICME specifies its exact wording.
+\makeatletter
+\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}%
+  {}{\PackageError{ICME}{Unexpected anonymous author block}{Check the SPS class version}}
+\makeatother
 
 % Affiliations:
 % Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
@@ -80,19 +85,19 @@ Total & 24 & 4 & 28 & 108 & 76\\
 \end{center}
 
 \textbf{Count both directions.}
-Let $f(n)=n(n-1)$. For groups of size $a,b$, the panel at 08:00 can stay for $f(a+b)$ switches. Requiring the dates too leaves $f(a)+f(b)$. The difference is $2ab$. Over two catch dates this gives 216 panel exchanges, of which 152 also preserve the dates. The dates alone agree on $2[f(24)+f(4)]=1{,}128$ switches. Hence $1{,}128-152=976$ preserve the dates but change the water. The denominator includes all $56\times55$ switches.
+Let $f(n)=n(n-1)$. For groups of size $a,b$, the panel at 08:00 can stay for $f(a+b)$ switches. Requiring the dates too leaves $f(a)+f(b)$. The difference is $2ab$. Over two catch dates this gives 216 panel exchanges, of which 152 also preserve the dates. Grouping the 3,080 switches by entry and catch dates gives 1,128 with matching footers. Of these, 976 require a different water panel.
 
 \textbf{Four pairs of stays.}
 In P02 the January cohorts C03 and C04 each pair with the June cohort C13. In P03 the January cohorts C05 and C06 each pair with C14, which entered in June. Each cohort retains its own stay ID across both catches and both invoices per catch. Thus the 64 changes of entry date involve four unordered pairs of stays.
 
 \textbf{A different key for the trace.}
-The 28 harvests each supply two invoices. A switch within a harvest preserves the catch, cohort and stay but changes the invoice ID. The resulting $28f(2)=56$ switches explain the misses in the final row of Table 3 under W+H. The trace as a whole cannot be retained for any two distinct selections.
+The 28 harvests each supply two invoices. A switch within a harvest preserves the catch, cohort and stay but changes the invoice ID. The resulting 56 switches explain the misses in the final row of Table 3 under W+H. The trace as a whole cannot be retained for any two distinct selections.
 
 \section{Testing what the browser displays}
 Capture the source components and queue a microtask to copy one. Select the target synchronously. After the write, run the inspector with the target and hour. Check the copy against clean captures and the source histories. Repeat from a fresh source with each component and with no write, keeping release and language fixed.
 
 \textbf{Entry-day diagnostic.}
-On January 10 each of six ponds has two entrants at 10:00. All $6f(2)=12$ exchanges preserve their strips. On June 15, P02 and P03 each have two residents and one new arrival. Of $2f(3)=12$ exchanges, only $2f(2)=4$ between residents preserve the strip. The rest add or drop the first eleven hours. Starting the two new stays at 11:15 instead excludes the 11:00 reading in each pond as well.
+On January 10 each of six ponds has two entrants at 10:00. All 12 exchanges preserve their strips. On June 15, P02 and P03 each have two residents and one new arrival. Of the 12 exchanges, only the four between residents preserve the strip. The rest add or drop the first eleven hours. Starting the two new stays at 11:15 instead excludes the 11:00 reading in each pond as well.
 
 \section{Reopening a relationship view}
 The table gives incoming relationship counts per pond. Each existing block except the partial block has 4,800 entries. The import kept the old blocks and appended one block per pond. The last two columns count the pages examined with the isolated reader and the source IDs checked on those pages.
@@ -118,5 +123,5 @@ Total & 132,133 & 210 & 132,343 & 38 & 24 & 247\\
 For $n$ entries before import and $m$ after, the first zero-based page we checked was $\lfloor(n-1)/12\rfloor$. The last was $\lfloor(m-1)/12\rfloor$. We compared each source ID with its position in the concatenated blocks. P03 ended on a full page. We included that page, so its 54 checks cover twelve earlier entries and all 42 additions.
 
 \textbf{Agent runs.}
-Group the later release's 230 runs by task and seed. Count links to P05 relationships separately from its source tab. Ten runs linked once to the failed tab alone. Seven linked once and one twice while also linking elsewhere. Thus 19 returns span 18 runs. Another 161 runs linked only elsewhere and 51 had no link. In all, $161+7+1=169$ runs had a working link.
+Group the later release's 230 runs by task and seed. Count links to P05 relationships separately from its source tab. Ten runs linked once to the failed tab alone. Seven linked once and one twice while also linking elsewhere. Thus 19 returns span 18 runs. Another 161 runs linked only elsewhere and 51 had no link. In all, 169 runs had a working link.
 \end{document}

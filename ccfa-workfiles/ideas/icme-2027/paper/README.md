@@ -1,10 +1,10 @@
-# 从销售单回到鱼塘 · ICME 2027 英文八稿 · VCRA 视觉组件复用审计
+# 从销售单回到鱼塘 · ICME 2027 英文九稿 · VCRA 视觉组件复用审计
 
 **From Sale to Pond: Auditing Visual Component Reuse in Aquaculture Digital Twins**
 
-[六页匿名主稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [七稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/bfc5f0d2a3b1f8480fa99dab8fdf75783d0e1642/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [六稿矢量版](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/ef605dbc90f99bacca408830352893895c182a0f/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [改图前六稿](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/469fbe5aca73ff1e1da5b02e1f9f3e82adce6eff/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [五稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/5181d7ba20e39e9917a1c4d35d0ac939a7d46839/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [四稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/dd36ead11ba55760883cf3209f959c8038396d6a/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
+[六页匿名主稿 PDF](from-sale-to-pond.pdf) · [评审与修订记录](ccfa-review-reports/from-sale-to-pond-icme-2027-review.md) · [LaTeX 源码](main.tex) · [八稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/8642d32d117c306dd9e58913d6d98e275505f120/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [七稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/bfc5f0d2a3b1f8480fa99dab8fdf75783d0e1642/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [六稿矢量版](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/ef605dbc90f99bacca408830352893895c182a0f/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [改图前六稿](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/469fbe5aca73ff1e1da5b02e1f9f3e82adce6eff/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [五稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/5181d7ba20e39e9917a1c4d35d0ac939a7d46839/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [四稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/dd36ead11ba55760883cf3209f959c8038396d6a/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [三稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/695bf67e5dea01ce05e7b99277ad96872f663790/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [二稿存档](https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/9259decb26e5a8512791b97b89883bb8d81d22bc/ccfa-workfiles/ideas/icme-2027/paper/from-sale-to-pond.pdf) · [初稿](main.pdf)
 
-2026 年 12 月 24 日。八稿围绕 Visual Component Reuse Auditing（VCRA）组织。第一节从两个同塘鱼群相差五个月的入塘日期引出问题和三项贡献，第三节给出框架，第四节说明证据绑定、最小刷新集合、反例生成和回放，第五节按四个研究问题组织实验，最后用跨版本访问作案例。上方评审记录对应较早版本。未登录会议系统或投稿。
+2026 年 12 月 24 日。九稿聚焦第五章和结论。对照 3,080 次有向切换，VCRA 找到 64 次允许保留水质面板却必须更新日期的切换，恰好对应原检查器在受控回放中漏掉的 64 个错误。第五章还分别验证图形、记录和履历检查的贡献，并将日期审计延伸到逐小时在塘标注。图 2 增加现场场景照片。实验仍采用模拟台账。上方评审记录对应较早版本。未登录会议系统或投稿。
 
 **[下载完整交付包](From-Sale-to-Pond-ICME2027.zip)** · **[直接导入 Overleaf](overleaf.zip)** · [BibTeX 文献库](refs.bib) · [图 1](water.pdf) · [图 2](figure2.pdf) · [图 3](figure3.pdf) · [图 4](entry.pdf)
 
@@ -15,7 +15,7 @@
 | 文件 | 用途 | 本地核查 |
 | --- | --- | --- |
 | [from-sale-to-pond.pdf](from-sale-to-pond.pdf) | 常规论文主文件 | 6 页，含图表及 12 条参考文献，匿名作者栏 |
-| [supplement.zip](supplement.zip) | 补充材料栏单独上传 | 2,178,463 字节。只含下列英文说明和演示，正文第 5.2 和 5.3 节分别引用说明与视频 |
+| [supplement.zip](supplement.zip) | 补充材料栏单独上传 | 2,180,899 字节。只含下列英文说明和演示，正文第 5.2 和 5.3 节分别引用说明与视频 |
 | [cmt.txt](cmt.txt) | 复制第一段标题与第二段摘要至 CMT，留在提交包外 | 133 词摘要与 PDF、LaTeX 逐字核对 |
 
 预览补充包中的[一页说明](note.pdf)和[83 秒演示](walkthrough.mp4)。视频为 1920 × 1080，25 帧/秒，H.264，无声，带英文讲解文字。前 64 秒是英文演示页的浏览器画面，光标、标注和高亮用于导读，动作由脚本触发，停留时长供阅读。最后 19 秒按已记录的回放及跨版本检查结果制表，未重演现场作业或把读者端测试时间当作响应性能。
@@ -25,7 +25,7 @@
 - 00:46–01:04 同一次起捕的两笔交易。只让旧履历栏滞留会带回上一张销售单号。
 - 01:04–01:23 汇总 3,080 种切换与两个版本的六口塘复查。组件迟写和错引是受控测试。关系页不可用是现有发布中观察到的故障。
 
-主稿与补充包均未附仓库、原始运行档案、访问地址、人员或单位信息。研究资料按项目约定公开同步，公开发布的同名版本仍可能被搜索关联。本文档、评审记录和源码只供项目维护使用。
+主稿与补充包均未附仓库、原始运行档案、访问地址、作者姓名或作者单位。研究资料按项目约定公开同步，公开发布的同名版本仍可能被搜索关联。本文档、评审记录和源码只供项目维护使用。
 
 
 ## 从销售单确定哪些组件可以保留
@@ -79,7 +79,7 @@
 
 ![从销售单经起捕、鱼群和塘日得到观测，并由组件键确定合法组合和反例](figure2.png)
 
-图中固定 9 月 15 日的 P02，在 08:00 从第一张销售单的 C03 切到 C13。6 个份额来自三个鱼群，按 1 月和 6 月入塘分成 4 份和 2 份。矩阵行是上一选择，列是目标。沿用面板的 30 个有向切换中，14 个还可沿用日期，另 16 个必须换日期。黑框标出右侧两次回放使用的同一对记录。两次保留了同样的曲线、读数和来源，第二次多带了不适用的 1 月日期。
+图左侧的两张实景照片展示池塘与水质分析仪，仅作场景说明。照片不参与审计，P02 和水质读数来自模拟台账，未将其与照片中的池塘或仪器建立数据映射。图中固定 9 月 15 日的 P02，在 08:00 从第一张销售单的 C03 切到 C13。6 个份额来自三个鱼群，按 1 月和 6 月入塘分成 4 份和 2 份。矩阵行是上一选择，列是目标。沿用面板的 30 个有向切换中，14 个还可沿用日期，另 16 个必须换日期。黑框标出右侧两次回放使用的同一对记录。两次保留了同样的曲线、读数和来源，第二次多带了不适用的 1 月日期。
 
 [绘图脚本](figure2.py)直接从销售分配和塘日观测计算各格。设计者给出本体路径、组件划分、复用键和待检验规则。最小刷新集合在这些绑定、独立组件与固定显示条件下成立。本文没有测量运行时加速。
 
@@ -100,7 +100,7 @@
 - C13 与 C03 同在 P02。点击 **Swap harvest ID**，HAR000013 会变成 HAR000003。两者合法共享整条曲线及第 14,937 行，起捕事件不同。按 **Reset** 复原。
 - C13 与 C14 同为 92.410 kg，P02 与 P03 在 08:00 都测得 6.01 mg/L。点击 **Swap citation**，水质引用从第 14,937 行变成第 23,697 行。曲线不变。点击 **Swap line** 可以观察只替换图线的效果。
 
-[图 1](water.pdf)和[图 4](entry.pdf)分别取自销售回放和入塘日数据。[图 3 矢量源图](figure3.pdf)由[绘图脚本](figure3.py)生成。绿色连线把两笔分配指向 92.410 kg，橙色连线把 C14 错引的检查结果指向 P03 的第 23,697 行。右侧是依据回放数据重绘的面板，原始操作可看演示视频。此处 PNG 仅为仓库预览，正文和两个源码包均只使用矢量 PDF。
+[图 1](water.pdf)和[图 4](entry.pdf)分别取自销售回放和入塘日数据。[图 3 矢量源图](figure3.pdf)由[绘图脚本](figure3.py)生成。绿色连线把两笔分配指向 92.410 kg，橙色连线把 C14 错引的检查结果指向 P03 的第 23,697 行。右侧是依据回放数据重绘的面板，原始操作可看演示视频。PNG 仅用于仓库预览。正文插入四个 PDF，图 1、3、4 为纯矢量，图 2 的流程、图表和文字为矢量，左栏嵌入两张印刷分辨率的现场照片。四图文字均嵌入 Arial 常规和粗体。
 
 ### 读图与复算
 
@@ -126,7 +126,7 @@
 
 1. **第 1–3 页**从反例过渡到公式 3–6 和图 3。模拟台账中 172 对同单份额有 8 对共享全部 14 个水质原行。164 对异塘份额中有 42 对在某个时刻读数相同，其中 24 对还恰好等重。销售和新增的 50 笔模拟交易来自不同批次，CAD 候选塘也未与模拟塘按名称合并。
 2. **表 4 和第 5.4 节**保留[原 400 个视图](../replay.json)及 5,600 个光标位置。56 个原始视图与 16 次合法同塘共享通过。328 个构造错误包括整组异塘替换 104 个、图线替换 104 个、同值错引 48 个、跨日替换 56 个、错起捕号 16 个。时间序列只覆盖一处规则模拟场、两个起捕日和 12 条塘日曲线，每条 14 个点。另做[事后诊断](../spotcheck.json)，六点标记纵坐标、逐时观测编号及起捕编号在原 400 例中足以复现整套判决。单独更改八点折线顶点、标记、来源行号、在塘号或给读数加负号，每种 12 例。简化检查漏掉全部 60 例，修正读数解析后的完整检查全部检出。事后选择的这些错误不用于估计现场发生率。
-3. **第 4 页表 2、表 3 和第 5.2–5.3 节**列出 3,080 种切换。它们与表 4 的 400 个视图分开报告，详见上表。
+3. **第 4 页表 2、表 3 和第 4–5 页的第 5.2–5.3 节**列出 3,080 种切换。它们与表 4 的 400 个视图分开报告，详见上表。
 4. **第 6 页表 5 和第 5.6 节**区分 18 个智能体归档入口与 24 个跨版本塘口入口。前者原版 17/18，失败项为 P05 的关系页。后者在交易导入后，六口塘的来源页全部通过，关系页全部失败。原分片保留 132,133 条入向关系，另附加 210 条。隔离浏览器按实际分片长度分页后，六口塘全部加载。每口塘从含最后一个原始条目的页面查至末页，24 页、247 个来源标识按位置均相符。恢复原版后六个关系页再次失败。六塘共 38 个入向关系块，每塘压缩后 0.75–0.93 MB，解压后 13.69–16.83 MB（十进制，只计响应体）。隔离读取器未部署，未测内存和延迟。
 5. **图 4 和第 5.5 节**对应[入塘日统计脚本](../entry_days.py)及[交互回放检查](../entry_view.py)。8 个不适用的小时条均涉及同一分塘事件。
 
@@ -178,7 +178,7 @@ python -B -X utf8 "$work/pond_views.py" --live --check
 
 ## 编译及投稿边界
 
-使用 [ICME 初稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)链接的 [IEEE SPS v1.1 官方模板](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)。两个类文件和 IEEEtran.bst 与官方 ZIP 字节相同。标题前的导言区与官方示例一致，保留 `\documentclass[10pt]{ieeeconf}` 默认选项。作者字段只填写 Anonymous ICME Submission，没有真实身份。默认模式不自动隐藏后续填入的作者信息，也不显示审稿行号。没有修改类文件、行距、页边距或字体设置。使用 pdfLaTeX 及其 Times 系列默认字体，全部嵌入。
+使用 [ICME 2027 初稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)链接的 [IEEE SPS v1.1 官方模板](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)。两个类文件和 IEEEtran.bst 与官方 ZIP 字节相同。主稿和补充说明均使用 `\documentclass[10pt,doubleanonymous]{ieeeconf}`。该模式自动加行号，覆盖 `\addauthor` 中的文字。两份源文件在作者栏仅把模板写死的匿名标签改成会议指定的 `Anonymous ICME Submission`，保留第二行、匿名作者元数据、字号和行距。正文保留模板的 Times 系列字体，未改页边距或版芯。
 
 在解压后的源码目录执行以下命令，或直接用 Overleaf 的 pdfLaTeX 编译。主稿使用 12 条 BibTeX 文献。单独重编补充说明时运行两次 `pdflatex note`。
 
@@ -199,13 +199,13 @@ python -B -X utf8 "$work/paper/package.py"
 python -B -X utf8 "$work/paper/package.py" --check
 ```
 
-[build.py](build.py) 接受 `--template` 参数以额外对照原模板 ZIP。重画图 1 和图 4 用 [plots.py](plots.py)，需 NumPy 和 Matplotlib。图 2 与图 3 的脚本需 ReportLab 和 Arial、Liberation Sans 或 DejaVu Sans。演示视频由本次脚本重录，见 [record_demo.py](record_demo.py)。所有正文插图均包含可选中文字与原生路径。主稿和说明分别为 6 页和 1 页，未进行 CMT 或 PDF eXpress 在线检查。
+[build.py](build.py) 接受 `--template` 参数，可对照原模板 ZIP。重画图 1 和图 4 用 [plots.py](plots.py)，需 NumPy 和 Matplotlib。图 2 与图 3 的脚本需 ReportLab、PyMuPDF 和 Arial。默认的 `figure2.py` 从现有 `figure2.pdf` 读取两张印刷用照片并重新计算右侧流程数据。首次制图可指定 `--photos POND ANALYZERS`。构建脚本核验两张照片的摘要，并检查四图中的 Arial 字体。原始照片不随包分发。演示视频沿用八稿，见 [record_demo.py](record_demo.py)。主稿和说明分别为 6 页和 1 页，未进行 CMT 或 PDF eXpress 在线检查。
 
 **作者提交前需留意披露要求。** SPS 模板示例要求审稿版省略致谢，本版已删除。按 [IEEE 会议 AI 生成内容政策](https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/)，生成内容须披露使用的工具、涉及的章节和程度。请确认 ICME 在匿名评审阶段的披露渠道。供作者核实的记录如下。
 
-> OpenAI Codex assisted with literature retrieval and drafting all sections of the manuscript, the supplemental note and the video script. It also generated analysis and plotting code. The four figures in this version were rendered from the project data and check results.
+> OpenAI Codex assisted with literature retrieval and drafting all sections of the manuscript, the supplemental note and the video script. It also generated analysis and plotting code. The plots and diagrams use project data and check results. The authors supplied the two field photographs in Figure 2.
 
-本轮重跑了原有的销售切换、400 个受控视图和入塘日浏览器检查。表 2 由演示数据逐对枚举并按分组计数核对。未新增养殖样本，未重新运行农业智能体、线上发布、PostgreSQL 实库或现场验证。公开仓库可能暴露项目身份，勿把仓库地址作为匿名材料。
+本轮复跑了原有的销售切换、400 个受控视图、60 个专项修改和入塘日浏览器检查。表 2 由演示数据逐对枚举并按分组计数复核。SQL 对照使用模拟台账冻结记录的内存 SQLite 副本。跨发布案例沿用已有实验，另复核静态链接。未重新核验原智能体调用档案、在线发布端点、PostgreSQL 实库或现场采集。公开仓库可能暴露项目身份，勿把仓库地址作为匿名材料。
 
 [常规论文截止日期](https://2027.ieeeicme.org/about/important-dates)为 2026 年 12 月 30 日。按[征稿范围](https://2027.ieeeicme.org/authors/call-for-papers)，优先考虑 Emerging multimedia applications and technologies，正式主题选项需以投稿界面为准。
 

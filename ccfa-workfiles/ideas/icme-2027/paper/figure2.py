@@ -1,20 +1,26 @@
 """Render Figure 2 from the selected sale, source series and component keys.
 
 The switch matrix and its marked cell are computed from the offline replay.
-No screenshots, raster art or external font files are distributed.
+The two photographs illustrate the setting only. No identifiers or readings
+are extracted from them. The four audit stages remain native PDF graphics.
 """
+import argparse
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 
+import fitz
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 
 HERE = Path(__file__).resolve().parent
-WIDTH, HEIGHT = 510, 166
+CONTEXT = 84
+WIDTH, HEIGHT = 510 + CONTEXT, 166
 INK, GREEN, RUST = "#193544", "#006E66", "#B5431D"
 RULE, MUTED, LIGHT = "#C5D3D6", "#435C67", "#F1F6F7"
 WHITE, PALE = "#FFFFFF", "#E2F2EF"
@@ -55,23 +61,47 @@ def data():
 def fonts():
     # Store only embedded glyph subsets, never distribute standalone font files.
     choices = [
+        (Path(os.environ.get("ARIAL_DIR", ".")), "arial.ttf", "arialbd.ttf"),
         (Path(os.getenv("WINDIR", "C:/Windows")) / "Fonts", "arial.ttf", "arialbd.ttf"),
         (Path("/System/Library/Fonts/Supplemental"), "Arial.ttf", "Arial Bold.ttf"),
-        (Path("/usr/share/fonts/truetype/liberation2"),
-         "LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf"),
-        (Path("/usr/share/fonts/truetype/dejavu"), "DejaVuSans.ttf", "DejaVuSans-Bold.ttf"),
+        (Path("/usr/share/fonts/truetype/msttcorefonts"), "Arial.ttf", "Arial_Bold.ttf"),
     ]
     for folder, regular, bold in choices:
         if (folder/regular).is_file() and (folder/bold).is_file():
             pdfmetrics.registerFont(TTFont("Regular", str(folder/regular)))
             pdfmetrics.registerFont(TTFont("Bold", str(folder/bold)))
             return
-    raise RuntimeError("Install Arial, Liberation Sans or DejaVu Sans")
+    raise RuntimeError("Install Arial or point ARIAL_DIR to arial.ttf and arialbd.ttf")
 
 
-def draw():
+def field_photos(paths):
+    """Use supplied photographs or the two print resources in the last PDF."""
+    if paths:
+        # Optimize a separate PDF at the column's print size before layout.
+        # Both first and subsequent builds use the same embedded dimensions.
+        source = BytesIO()
+        page = Canvas(source, pagesize=(77, HEIGHT), invariant=1)
+        for path, top in zip(paths, (25, 98)):
+            photo = ImageReader(str(path))
+            w, h = photo.getSize()
+            page.drawImage(photo, 0, HEIGHT-top-77*h/w, width=77, height=77*h/w)
+        page.save()
+        doc = fitz.open(stream=source.getvalue(), filetype="pdf")
+    else:
+        doc = fitz.open(HERE / "figure2.pdf")
+    with doc:
+        if paths:
+            doc.rewrite_images(dpi_threshold=650, dpi_target=375, quality=93)
+        panels = sorted(doc[0].get_image_info(xrefs=True), key=lambda im: im["bbox"][1])
+        if len(panels) != 2:
+            raise ValueError("Supply --photos POND ANALYZERS for the initial build")
+        return [ImageReader(BytesIO(doc.extract_image(im["xref"])["image"])) for im in panels]
+
+
+def draw(photos=None):
     same, series = data()
     fonts()
+    resources = field_photos(photos)
     pdf = Canvas(str(HERE / "figure2.pdf"), pagesize=(WIDTH, HEIGHT),
                  initialFontName="Regular", initialFontSize=8, invariant=1)
     pdf.setAuthor("")
@@ -122,6 +152,15 @@ def draw():
             line(x-2.4,y-2.4,x+2.4,y+2.4,RUST,1.4)
             line(x-2.4,y+2.4,x+2.4,y-2.4,RUST,1.4)
 
+    # A separate, unnumbered context column keeps photographs outside the data flow.
+    fill(0, 0, 77, 19, TINT)
+    centered(38.5, 9.5, "Farm setting", 9.1, INK, True)
+    for photo, top, name in zip(resources, (25, 98), ("Ponds", "Water analyzers")):
+        w, h = photo.getSize()
+        height = 77 * h / w
+        pdf.drawImage(photo, 0, HEIGHT-top-height, width=77, height=height)
+        centered(38.5, top+height+7.8, name, 8.3, MUTED)
+    pdf.translate(CONTEXT, 0)
     # Follow a switch across four stages. Vertical rules separate the units.
     pdf.setLineJoin(1)
     sections = [(0,116,"Bind evidence"),(116,242,"Compare keys"),
@@ -222,4 +261,6 @@ def draw():
 
 
 if __name__ == "__main__":
-    draw()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--photos", nargs=2, type=Path, metavar=("POND", "ANALYZERS"))
+    draw(parser.parse_args().photos)

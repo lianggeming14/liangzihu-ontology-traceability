@@ -1,4 +1,4 @@
-"""Build the ICME manuscript with the unchanged SPS v1.1 template and BibTeX.
+"""Build the ICME manuscript with SPS v1.1 in doubleanonymous mode and BibTeX.
 
 The bundled classes and style are sufficient. Pass --template with the original
 SPS zip or a folder to additionally check this distribution against the original.
@@ -21,8 +21,26 @@ TEMPLATE = {
     "IEEEtran.bst": "314f0ece704568faf827011bac498650691b2b5ee06320720830e782416d5a5f",
 }
 PREAMBLE = "25a94e7cbe6f89beca59c57f7aaf4581f1296ac9fb1416a42ac4099b14cdf317"
+REVIEW_MODE = r"\documentclass[10pt,doubleanonymous]{ieeeconf}"
+ICME_LABEL = r"""\patchcmd{\ieeeconf@printanonymousauthors}{Anonymous submission}{Anonymous ICME Submission}%
+  {}{\PackageError{ICME}{Unexpected anonymous author block}{Check the SPS class version}}"""
+# Only the two print-resolution photographs from the field-context column.
+PHOTOS = {
+    "d95d25fd89a68f699494498754dde1220c517dab7eb5624407b80e98593fbe03",
+    "db4be64a9215ee1628057b10d8343a22d59b3ad15c8711a2921b481ea5774f0f",
+}
 FIGURES = ("water.pdf", "figure2.pdf", "figure3.pdf", "entry.pdf")
 SOURCES = ("main.tex", "refs.bib", *TEMPLATE, *FIGURES)
+
+
+def check_photos(doc, expected):
+    """Reject unreviewed image resources, missing photos and extra copies."""
+    resources = [doc.extract_image(item[0])["image"] for page in doc
+                 for item in page.get_images(full=True)]
+    if (len(resources) != (2 if expected else 0)
+            or (expected and {sha256(b).hexdigest() for b in resources} != PHOTOS)
+            or any(b"Exif\x00\x00" in b or b"ns.adobe.com/xap" in b for b in resources)):
+        raise ValueError("Unexpected photographic content or metadata")
 
 
 def check_source(root, original=None):
@@ -43,19 +61,26 @@ def check_source(root, original=None):
         if name=="note.tex" and not (root / name).exists():
             continue
         src = (root/name).read_text(encoding="utf8")
-        if sha256(src.split(r"\title{")[0].encode()).hexdigest() != PREAMBLE:
+        head = src.split(r"\title{")[0]
+        original_head = head.replace(REVIEW_MODE, r"\documentclass[10pt]{ieeeconf}")
+        if head.count(REVIEW_MODE)!=1 or sha256(original_head.encode()).hexdigest() != PREAMBLE:
             raise ValueError(f"{name}: modified SPS preamble")
+        if src.count(ICME_LABEL) != 1:
+            raise ValueError(f"{name}: ICME anonymous label")
+        src = src.replace(ICME_LABEL, "")
         if r"\addauthor{Anonymous ICME Submission}{}" not in src or re.search(
                 r"acknowledg|\\(?:vspace|setlength|patchcmd|renewcommand|geometry|bibitem)\b",src,re.I):
             raise ValueError(f"Review layout, author block or bibliography in {name}")
     tex = (root/"main.tex").read_text(encoding="utf8")
     if tuple(re.findall(r"\\includegraphics(?:\[.*?\])?\{(.*?)\}",tex)) != FIGURES:
-        raise ValueError("Expected the four standalone vector figures")
+        raise ValueError("Expected the four standalone PDF figures")
     for name in FIGURES:
         with fitz.open(root/name) as d:
-            if (len(d)!=1 or d[0].get_images(full=True) or not d[0].get_drawings()
+            check_photos(d, name=="figure2.pdf")
+            faces = {f[3].split("+")[-1] for f in d[0].get_fonts()}
+            if (len(d)!=1 or faces!={"ArialMT", "Arial-BoldMT"} or not d[0].get_drawings()
                     or not d[0].get_text() or not all(d.extract_font(f[0])[-1] for f in d[0].get_fonts())):
-                raise ValueError(f"Check vector paths and embedded text in {name}")
+                raise ValueError(f"Check vector paths and embedded Arial in {name}")
 
 
 def compile_document(work, stem, engine="pdflatex", bibtex="bibtex"):
@@ -86,8 +111,9 @@ def compile_document(work, stem, engine="pdflatex", bibtex="bibtex"):
         raise ValueError("\n".join(errors))
     filename = work / (stem+".pdf")
     with fitz.open(filename) as doc:
-        if len(doc)!=(6 if stem=="main" else 1) or any(page.get_images(full=True) for page in doc):
-            raise ValueError(f"{stem}: check page count or raster content")
+        check_photos(doc, stem=="main")
+        if len(doc)!=(6 if stem=="main" else 1):
+            raise ValueError(f"{stem}: unexpected page count")
     return filename
 
 
