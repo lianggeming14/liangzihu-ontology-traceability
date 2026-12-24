@@ -271,7 +271,7 @@ VCRA predicts violations of a candidate reuse rule by grouping selections on the
 \subsection{RQ1. Why audit reuse at the component level?}
 Suppose a designer uses the water panel to decide when to refresh the dates printed beneath it. This rule assumes that every switch preserving the panel also preserves the dates. We tested this implication and its converse on all 3,080 directed switches between distinct shares at 08:00 (Table~\ref{tab:rules}).
 
-On 1,040 switches (33.8\%), the minimum refresh set in Eq.~\eqref{eq:delta} contains exactly one of these components. Both can stay on 152 switches and both must change on 1,888. In all three groups, redrawing everything can produce the same screen as retaining every eligible component. A successful redraw leaves the reuse rule untested.
+On 1,040 switches (33.8\%), the minimum refresh set in Eq.~\eqref{eq:delta} contains exactly one of these components. Both can stay on 152 switches and both must change on 1,888. A successful redraw leaves the reuse rule untested. VCRA identifies the 1,040 switches on which the panel and its dates require separate refresh decisions.
 
 Consider two switches to C13 in Fig.~\ref{fig:water}. Switching from C03 changes the entry date but preserves every observation. Switching from C14 preserves the dates but changes the pond. Grouping the ledger by panel and then by dates gives 64 instances of the first pattern. Reversing the keys in Eq.~\eqref{eq:count} gives 976 of the second. The 64 cases arise from four pairs of stays in P02 and P03, where January and June entrants share water on both catch days. The supplemental note breaks down the counts by pond.
 
@@ -279,7 +279,7 @@ A harvest ID has opposite consequences for the panel and the trace bar. Requirin
 
 Even the value under the cursor can be misleading. On 72 of the 288 switches with equal readings, or one in four, the citation would point to the wrong pond. In Fig.~\ref{fig:interface}b, the marker stays at 6.01\,mg/L while the cited record must move from row 23,697 to row 14,937.
 
-VCRA also lets a designer validate a simpler rule against the complete keys. At a fixed hour, matching pond and catch day selects exactly the 216 switches that preserve the complete panel. Adding the entry date selects exactly the 152 that also preserve the footer. These shortcuts work here because each pond-day has one series, every stay ends on November 20 and every catch occurs at 14:00.
+For this dataset, VCRA identifies pond, catch day and entry date as sufficient to recover all 152 valid joint exchanges.
 
 \subsection{RQ2. Which errors escape the original inspector?}
 \label{sec:switch}
@@ -309,8 +309,8 @@ Eight within-invoice pairs shared all fourteen observations. In both directions 
 
 The 56 wrong-day panels test the time bounds in Eq.~\eqref{eq:window}. Each share received the same pond's panel from the other catch day. All samples fell inside a registered stay. Half came after the September catch of the sold fish. The rest described a legitimate earlier day for fish sold in November, outside the chart's daily window. The record and geometry checks each rejected all 56. A test of pond occupancy alone would have accepted them.
 
-\textbf{Can a single marker identify the curve?}
-The twelve series happen to differ at 06:00. A rule chosen after inspecting the data matched all 400 decisions using just that marker height, the harvest ID and hourly observation IDs. We chose one share per pond-day and made five independent edits, changing a vertex, a marker, a source row, a stay ID or the sign of the 08:00 reading. All 60 edits escaped this rule. After we required a full match of the readout so the parser could no longer skip a minus sign, the inspector caught all 60. A separate SVG transform that displaced a marker while preserving its local coordinates escaped detection.
+\textbf{Failure of a post hoc shortcut.}
+We tested whether a shortcut fitted to the 400 original views could detect isolated changes to individual visual elements. The twelve series had distinct oxygen readings at 06:00. Using only the marker height at that hour, the harvest ID and the hourly observation IDs, the shortcut reproduced all 400 original decisions. We selected one share per pond-day and made five independent edits, changing a vertex, a marker, a source row, a stay ID or the sign of the 08:00 reading. Each edit left the shortcut's inputs unchanged. The shortcut missed all 60 edits. Once we required the parser to match the entire readout so that it could no longer skip a minus sign, the full inspector detected all 60. The geometry check operates on local SVG coordinates. A marker displacement applied through an SVG transform therefore went undetected.
 
 \begin{figure}[t]
 \centering
