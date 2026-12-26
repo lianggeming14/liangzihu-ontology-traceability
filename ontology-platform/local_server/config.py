@@ -89,6 +89,7 @@ class Config:
     write_token: str = field(default="", repr=False)
     allowed_hosts: tuple[str, ...] = ()
     config_path: Path | None = None
+    https_hosts: tuple[str, ...] = ()
 
     @classmethod
     def load(cls, path: str | Path) -> "Config":
@@ -172,7 +173,14 @@ class Config:
         allowed_hosts = payload.get("allowed_hosts", [f"127.0.0.1:{port}", f"localhost:{port}"])
         if not isinstance(allowed_hosts, list) or not all(isinstance(value, str) and value for value in allowed_hosts):
             raise ConfigError("allowed_hosts must be a nonempty string list")
-        return cls(root=root, data_dir=data_dir, review_dir=review_dir, mapping_file=mapping_file, host=host, port=port, sql=sql_config, fuseki_url=fuseki_url, limits=limits, backup=backup, runtime=runtime, schema_version=schema_version, write_token=write_token, allowed_hosts=tuple(allowed_hosts), config_path=config_path)
+        https_hosts = payload.get("https_hosts", [])
+        if not isinstance(https_hosts, list) or not all(
+            isinstance(name, str) and name in allowed_hosts
+            and re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?", name)
+            for name in https_hosts
+        ):
+            raise ConfigError("https_hosts must contain exact hostnames from allowed_hosts")
+        return cls(root=root, data_dir=data_dir, review_dir=review_dir, mapping_file=mapping_file, host=host, port=port, sql=sql_config, fuseki_url=fuseki_url, limits=limits, backup=backup, runtime=runtime, schema_version=schema_version, write_token=write_token, allowed_hosts=tuple(allowed_hosts), config_path=config_path, https_hosts=tuple(https_hosts))
 
     @property
     def data_root(self) -> Path:

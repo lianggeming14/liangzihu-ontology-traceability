@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>梁子湖 · 数据接口中心</title><link rel="stylesheet" href="./guide.css"></head>
+<body><header><strong>梁子湖农业本体数据库</strong><a href="./openapi.json" download>下载 OpenAPI</a></header><div class="layout"><aside><nav aria-label="文档目录"><a href="#start">快速开始</a><a href="#trace">查询与溯源</a><a href="#export">完整导出</a><a href="#catalog">接口参考</a><a href="#errors">错误处理</a></nav></aside><main>
+<h1>数据接口中心</h1><p>查询塘口、养殖批次与市场观测，沿对象关系核对来源，并按发布版本导出数据。</p>
+<section id="start"><h2>首次调用</h2><p>填写数据库服务地址，打开控制台或读取就绪状态。远程部署使用 HTTPS 和入口登录。本机默认地址仅适用于运行数据库的电脑。</p>
+<label for="base">数据库服务地址</label><input id="base" type="url" placeholder="https://你的数据库域名" autocomplete="off"><div class="actions"><button id="launch">打开数据库</button><button id="ready">查看就绪状态</button></div><p id="feedback" role="status"></p>
+<pre>curl "$BASE/api/v1/releases?limit=1"</pre><p>从响应取得 release_id，交给同一轮查询中的每个请求。远程程序需配置入口提供的机器身份。批次写入还需应用写入令牌。</p></section>
+<section id="trace"><h2>从价格记录追溯来源</h2><ol><li>读取 manifest，在 concepts 中找到“CSV · 价格观测”的 iri。</li><li>调用 instances，把类型 IRI 放入 class 参数，选中一个报价实例。</li><li>用该实例的 iri 调用 provenance，核对发布版本、包摘要与数据性质。</li><li>用 resource 查看规格、单位、来源字段和双向关系。沿关联对象继续查询时保留同一版本。</li></ol>
+<pre>curl -G "$BASE/api/v1/provenance" \
+  --data-urlencode "iri=$IRI" \
+  --data-urlencode "release_id=$RELEASE"</pre><p>消费者扫码、批次上下游、召回与证据包属于独立溯源服务，有各自的权限和发布流程。<a href="https://github.com/lianggeming14/liangzihu-ontology-traceability/blob/main/implementation/contracts/openapi.json">查看溯源服务契约</a></p></section>
+<section id="export"><h2>完整导出一个类型</h2><p>下面的 Python 示例逐页输出 JSON Lines。BASE 为已授权的数据服务根地址，CLASS_IRI 来自类型目录。入口认证可由 requests.Session 配置。</p>
+<pre>import json, os, requests
+s = requests.Session()
+base = os.environ["BASE"].rstrip("/")
+r = s.get(base + "/api/v1/releases", params={"limit": 1}, timeout=30)
+r.raise_for_status()
+params = {"release_id": r.json()["release_id"],
+          "class": os.environ["CLASS_IRI"], "format": "json", "limit": 100}
+while True:
+    r = s.get(base + "/api/v1/export", params=params, timeout=60)
+    r.raise_for_status()
+    page = r.json()
+    for triple in page["items"]:
+        print(json.dumps(triple, ensure_ascii=False))
+    if not page["next_cursor"]:
+        break
+    params["cursor"] = page["next_cursor"]</pre></section>
+<section id="catalog"><h2>接口参考</h2><label for="filter">按用途、方法或路径查找</label><input id="filter" type="search" placeholder="例如 来源、export、POST"><div id="entries" aria-live="polite">正在读取接口契约…</div></section>
+<section id="errors"><h2>错误处理</h2><dl><dt>400 · 请求参数</dt><dd>检查 IRI 编码、游标所属版本与分页参数。</dd><dt>401 / 403 · 访问权限</dt><dd>检查入口身份、写入令牌、Host 与 Origin 配置。</dd><dt>404 · 资源不可用</dt><dd>确认版本、任务 ID 与服务地址。</dd><dt>413 / 507 · 文件与磁盘</dt><dd>检查上传大小及服务器可用空间。</dd><dt>503 · 服务不可用</dt><dd>检查就绪状态；按 error.retryable 决定是否延迟重试，保留 request_id 供排查。</dd></dl></section>
+</main></div><script src="./guide.js"></script></body></html>

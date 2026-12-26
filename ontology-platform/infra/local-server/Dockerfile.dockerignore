@@ -6,6 +6,11 @@
 !local_server/web/*.html
 !local_server/web/*.js
 !local_server/web/*.css
+!local_server/web/docs/
+!local_server/web/docs/*.html
+!local_server/web/docs/*.css
+!local_server/web/docs/*.js
+!local_server/web/docs/openapi.json
 !scripts/
 !scripts/*.py
 !config/

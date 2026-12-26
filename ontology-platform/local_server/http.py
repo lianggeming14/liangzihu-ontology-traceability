@@ -99,7 +99,9 @@ def make_handler(config, store=None):
                 self.error("HOST_REJECTED", 403, "请求主机不在本机允许列表")
                 return False
             origins = self.headers.get_all("Origin", [])
-            if origins and (len(origins) != 1 or origins[0] != "http://" + raw[0]):
+            hostname = raw[0].lower()
+            scheme = "https://" if hostname in getattr(config, "https_hosts", ()) else "http://"
+            if origins and (len(origins) != 1 or origins[0] != scheme + hostname):
                 self.error("ORIGIN_REJECTED", 403, "仅接受同源本机请求")
                 return False
             if write:
@@ -172,6 +174,8 @@ def make_handler(config, store=None):
                         return self.response(reader.children(params["parent"]))
                     if action == "instances":
                         return self.response(reader.instances(params["class"], limit=params.get("limit"), cursor=params.get("cursor"), offset=params.get("offset", 0)))
+                    if route == "/api/v1/provenance":
+                        return self.response(reader.provenance(params["iri"]))
                     if action in ("resource", "properties", "relations"):
                         return self.response(reader.resource(params["iri"], limit=params.get("limit"), cursor=params.get("cursor"), incoming_cursor=params.get("incoming_cursor"), outgoing_offset=params.get("outgoing_offset", 0), incoming_offset=params.get("incoming_offset", 0)))
                     if action in ("maps", "map"):
@@ -219,7 +223,9 @@ def make_handler(config, store=None):
                 return self.error("SERVICE_UNAVAILABLE", 503, "服务暂不可用；请查看本机状态和任务阶段", True)
 
         def static(self, route, params):
-            if route in ("/", "/index.html", "/console.js", "/console.css", "/ontology-bridge.js"):
+            if route in ("/docs/", "/docs/guide.js", "/docs/guide.css", "/docs/openapi.json"):
+                path = WEB / "docs" / (route.rsplit("/", 1)[1] or "index.html")
+            elif route in ("/", "/index.html", "/console.js", "/console.css", "/ontology-bridge.js"):
                 filename = "index.html" if route in ("/", "/index.html") else route[1:]
                 path = WEB / filename
             elif route.startswith("/ontology/"):

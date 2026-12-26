@@ -2,7 +2,7 @@
 
 更新：2026-11-23。**状态：待实施操作手册；未购买域名、修改 DNS、创建云端配置、安装连接器或发布公网入口。** 本文核对了 Cloudflare 官方流程，但没有检查用户真实 Cloudflare 账户、域名、登录身份或远端设备。
 
-本项目的公网 Host 与精确 HTTPS Origin 兼容仍需实现并验证。当前不能只按本手册填好云端设置，就宣称已经得到可用且通过验收的网址。2026-11-19 的检查属于历史证据，不表示今天服务、网络或权限仍相同。背景见[已有 SSH 与 HTTPS 说明](ssh-and-https-access.md)和[总体设计](../superpowers/specs/2026-11-19-public-access-design.md)。
+2026-12-26 更新：本体 HTTP 服务已支持按域名配置精确 HTTPS Origin。正式数据入口仍需配置域名、入口身份与隧道，并完成外网验收。浏览器内接口指南路径为 `/docs/`，机器可读契约为 `/docs/openapi.json`。2026-11-19 的预检仅记录当时环境。
 
 以下顺序是：确定域名和权限 → 完成 DNS 接入 → 准备登录方式及 Access → 准备本机应用和连接器 → 发布受保护路由 → 验证证书和外网访问 → 验证持续运行。没有通过前一步时，应记录阻断及责任人，不把后续项目记为通过。
 
@@ -108,11 +108,22 @@ OTP 只向策略允许的邮箱发送；页面显示“已发送”不能证明�
 
 ## 5. 准备本机应用和网络，再创建远程管理 Tunnel
 
-### 5.1 本项目待实现项
+### 5.1 应用配置与上线验收
+
+在私有 config.json 中将实际业务主机同时加入 `allowed_hosts` 和 `https_hosts`。以下为配置片段：
+
+```json
+{
+  "allowed_hosts": ["127.0.0.1:8792", "localhost:8792", "ontology.example.com"],
+  "https_hosts": ["ontology.example.com"]
+}
+```
+
+让受保护的入口把原始业务 Host 转给同机服务，保留浏览器的 HTTPS Origin。仅在配置生效后重启服务。入口登录覆盖网页及所有 API，程序使用入口服务身份，批次写入另需应用 Bearer 凭据。验收时从外网以允许用户和未登录用户分别检查，然后用独立测试部署验证上传，避免切换生产发布版本。
 
 | 输入 | 操作位置 | 可见通过证据 | 失败定位 |
 |---|---|---|---|
-| 正式 hostname 和完整 `https://hostname` Origin | 本体应用配置及 HTTP 边界实现 | 精确允许公网 Host/Origin，同时保留 `127.0.0.1:8792`、`localhost:8792` 及原本机 HTTP Origin；恶意 Host/Origin 仍拒绝 | 当前仅增加 Host 无法解决固定 `http://` 的 Origin 规则；需要实现与测试，不能删校验或允许通配 Origin |
+| 正式 hostname 和完整 `https://hostname` Origin | 私有配置和代理 | 公网 Host 与同源 HTTPS 请求通过，本机仍可使用 HTTP | 核对两个名称列表和入口转发的 Host |
 | 仍使用同机 `127.0.0.1:8792` | 本体服务器 | 当前 `/health`、`/ready`、状态接口和页面正常；数据库状态独立核对 | 先处理本机故障，再接公网；历史 200 不代表当前通过 |
 | 合成上传数据与写权限 | 实际 HTTPS 代理路径 | Content-Length、大小限制、写 token 与回读正确 | 当前上传上限 64 MiB，拒绝 Transfer-Encoding；配置 `disableChunkedEncoding` 也不能代替真实上传验证 |
 

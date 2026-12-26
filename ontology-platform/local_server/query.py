@@ -191,6 +191,31 @@ class QueryService:
                 "data_nature": next((row["object"]["value"] for row in outgoing if row["predicate"]["value"].endswith((":dataNature", "#dataNature", "/dataNature")) and row["object"].get("type") == "literal"), None),
                 "release_data_nature": self.release.get("data_nature", "imported_unverified")}})
 
+    def provenance(self, identifier):
+        checked_iri(identifier)
+        if not self._public_term(identifier):
+            raise QueryError("Choose a published resource")
+        dataset = " ".join(f"FROM NAMED <{graph}>" for graph in self.graphs)
+        rows = self.query(
+            f"SELECT DISTINCT ?graph ?nature {dataset} WHERE {{ GRAPH ?graph {{ <{identifier}> ?p ?o . "
+            f"OPTIONAL {{ <{identifier}> ?kind ?nature . FILTER(isLiteral(?nature) && "
+            'REGEX(STR(?kind), "[:/#]dataNature$")) } } }'
+        )
+        if not rows:
+            raise QueryError("Resource is absent from this release")
+        sources = {row["graph"]["value"]: {} for row in rows}
+        for field in ("csv_batches", "cad_batches", "l4_batches"):
+            for batch in self.manifest.get(field, []):
+                graph = batch.get("graph_iri")
+                if graph in sources:
+                    sources[graph].update({key: batch[key] for key in (
+                        "package_sha256", "source_sha256", "source_repository", "source_commit"
+                    ) if batch.get(key)})
+        return self._result({"iri": identifier, "release_package_sha256": self.release.get("package_sha256"),
+            "sources": [{"graph_iri": graph, **sources[graph]} for graph in sorted(sources)],
+            "data_nature": sorted({r["nature"]["value"] for r in rows if "nature" in r}),
+            "release_data_nature": self.release.get("data_nature", "imported_unverified")})
+
     def export(self, concept, *, limit=None, cursor=None):
         if concept not in self.concepts:
             raise QueryError("Choose a published ontology class")

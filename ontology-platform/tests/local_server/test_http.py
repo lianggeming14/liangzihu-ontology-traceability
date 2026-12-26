@@ -76,6 +76,22 @@ def test_status_and_static_files_are_public_but_private_files_are_not(setup):
         assert "Access-Control-Allow-Origin" not in result.headers
 
 
+def test_https_portal_origin_and_docs(setup):
+    config, store = setup
+    config.allowed_hosts = ("portal.example",)
+    config.https_hosts = ("portal.example",)
+    with serving(config, store) as client:
+        headers = {"Host": "portal.example", "Origin": "https://portal.example"}
+        assert client.get("/docs/", headers=headers).status_code == 200
+        spec = client.get("/docs/openapi.json", headers=headers).json()
+        assert "/api/v1/provenance" in spec["paths"]
+        for origin in ("http://portal.example", "https://portal.example.evil"):
+            assert client.get("/health", headers={**headers, "Origin": origin}).status_code == 403
+        assert client.post("/api/v1/batches?filename=ponds.csv", headers=headers, content=b"id\n1").status_code == 401
+        headers["Authorization"] = "Bearer " + config.write_token
+        assert client.post("/api/v1/batches?filename=ponds.csv", headers=headers, content=b"id\n1").status_code == 202
+
+
 def test_upload_requires_token_and_same_host_origin(setup):
     config, store = setup
     with serving(config, store) as client:
